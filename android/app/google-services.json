@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "160768233923",
+    "project_id": "magutaku-c2b58",
+    "storage_bucket": "magutaku-c2b58.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:160768233923:android:1a3e3fb91b5484c8b4ed76",
+        "android_client_info": {
+          "package_name": "com.example.pre_10"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA47Lw0RVWo_BLMQeVNc2pKumQybVn_8BE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
