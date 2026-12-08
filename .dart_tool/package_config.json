@@ -2,433 +2,295 @@
   "configVersion": 2,
   "packages": [
     {
-<<<<<<< HEAD
-      "name": "async",
-      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/async-2.13.1",
-=======
       "name": "_flutterfire_internals",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/_flutterfire_internals-1.4.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/_flutterfire_internals-1.4.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "async",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/async-2.13.1",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/async-2.13.1",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
       "name": "boolean_selector",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/boolean_selector-2.1.2",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/boolean_selector-2.1.2",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.1"
     },
     {
       "name": "characters",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/characters-1.4.1",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/characters-1.4.1",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
       "name": "clock",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/clock-1.1.3",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/clock-1.1.3",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
-<<<<<<< HEAD
-      "name": "collection",
-      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/collection-1.19.1",
-=======
       "name": "cloud_firestore",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/cloud_firestore-7.2.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/cloud_firestore-7.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "cloud_firestore_platform_interface",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/cloud_firestore_platform_interface-8.2.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/cloud_firestore_platform_interface-8.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "cloud_firestore_web",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/cloud_firestore_web-5.9.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/cloud_firestore_web-5.9.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "collection",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/collection-1.19.1",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/collection-1.19.1",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
       "name": "cupertino_icons",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/cupertino_icons-1.0.9",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/cupertino_icons-1.0.9",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.9"
     },
     {
       "name": "cupertino_ui",
-<<<<<<< HEAD
-      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/cupertino_ui-1.1.7",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/cupertino_ui-1.1.8",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/cupertino_ui-1.1.8",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "fake_async",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/fake_async-1.3.3",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/fake_async-1.3.3",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.3"
     },
     {
-<<<<<<< HEAD
-      "name": "flutter",
-      "rootUri": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter/packages/flutter",
-=======
       "name": "firebase_auth",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_auth-7.1.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_auth-7.1.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "firebase_auth_platform_interface",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_auth_platform_interface-9.2.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_auth_platform_interface-9.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "firebase_auth_web",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_auth_web-6.4.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_auth_web-6.4.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "firebase_core",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_core-5.2.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_core-5.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "firebase_core_platform_interface",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_core_platform_interface-8.2.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_core_platform_interface-8.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "firebase_core_web",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_core_web-4.2.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/firebase_core_web-4.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.12"
     },
     {
       "name": "flutter",
-      "rootUri": "file:///C:/src/flutter/packages/flutter",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter/packages/flutter",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "flutter_lints",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/flutter_lints-6.0.0",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/flutter_lints-6.0.0",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.8"
     },
     {
       "name": "flutter_localizations",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter/packages/flutter_localizations",
-=======
-      "rootUri": "file:///C:/src/flutter/packages/flutter_localizations",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "flutter_test",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter/packages/flutter_test",
-=======
-      "rootUri": "file:///C:/src/flutter/packages/flutter_test",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
-<<<<<<< HEAD
-      "name": "intl",
-      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/intl-0.20.3",
-=======
       "name": "flutter_web_plugins",
-      "rootUri": "file:///C:/src/flutter/packages/flutter_web_plugins",
+      "rootUri": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter/packages/flutter_web_plugins",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "http",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/http-1.6.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/http-1.6.0",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
       "name": "http_parser",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/http_parser-4.1.2",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/http_parser-4.1.2",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
       "name": "intl",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/intl-0.20.3",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/intl-0.20.3",
       "packageUri": "lib/",
       "languageVersion": "3.9"
     },
     {
       "name": "leak_tracker",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/leak_tracker-11.0.2",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/leak_tracker-11.0.2",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.2"
     },
     {
       "name": "leak_tracker_flutter_testing",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/leak_tracker_flutter_testing-3.0.10",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/leak_tracker_flutter_testing-3.0.10",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.2"
     },
     {
       "name": "leak_tracker_testing",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/leak_tracker_testing-3.0.2",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/leak_tracker_testing-3.0.2",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.2"
     },
     {
       "name": "lints",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/lints-6.1.0",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/lints-6.1.0",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.8"
     },
     {
       "name": "listen",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/listen-1.0.1",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/listen-1.0.1",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
     {
       "name": "matcher",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/matcher-0.12.20",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/matcher-0.12.20",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
     {
       "name": "material_color_utilities",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/material_color_utilities-0.13.0",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/material_color_utilities-0.13.0",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.5"
     },
     {
       "name": "material_ui",
-<<<<<<< HEAD
-      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/material_ui-1.12.0",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/material_ui-1.13.0",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/material_ui-1.13.0",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "meta",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/meta-1.19.0",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/meta-1.19.0",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.5"
     },
     {
       "name": "path",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/path-1.9.1",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/path-1.9.1",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
-<<<<<<< HEAD
-      "name": "sky_engine",
-      "rootUri": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter/bin/cache/pkg/sky_engine",
-=======
       "name": "plugin_platform_interface",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/plugin_platform_interface-2.1.8",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/plugin_platform_interface-2.1.8",
       "packageUri": "lib/",
       "languageVersion": "3.0"
     },
     {
       "name": "sky_engine",
-      "rootUri": "file:///C:/src/flutter/bin/cache/pkg/sky_engine",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "source_span",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/source_span-1.10.2",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/source_span-1.10.2",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.1"
     },
     {
       "name": "stack_trace",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/stack_trace-1.12.2",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/stack_trace-1.12.2",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
       "name": "stream_channel",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/stream_channel-2.1.4",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/stream_channel-2.1.4",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.3"
     },
     {
       "name": "string_scanner",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/string_scanner-1.4.1",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/string_scanner-1.4.1",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.1"
     },
     {
       "name": "term_glyph",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/term_glyph-1.2.2",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/term_glyph-1.2.2",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.1"
     },
     {
       "name": "test_api",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/test_api-0.7.14",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/test_api-0.7.14",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.11"
     },
     {
-<<<<<<< HEAD
-      "name": "vector_math",
-      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/vector_math-2.4.3",
-=======
       "name": "typed_data",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/typed_data-1.4.0",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/typed_data-1.4.0",
       "packageUri": "lib/",
       "languageVersion": "3.5"
     },
     {
       "name": "vector_math",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/vector_math-2.4.3",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/vector_math-2.4.3",
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
     {
       "name": "vm_service",
-<<<<<<< HEAD
       "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/vm_service-15.4.0",
-=======
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/vm_service-15.4.0",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "packageUri": "lib/",
       "languageVersion": "3.5"
     },
     {
-<<<<<<< HEAD
-      "name": "p2_magutaku",
-=======
       "name": "web",
-      "rootUri": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache/hosted/pub.dev/web-1.1.2",
+      "rootUri": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache/hosted/pub.dev/web-1.1.2",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
     {
       "name": "pre_10",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "rootUri": "../",
       "packageUri": "lib/",
       "languageVersion": "3.14"
@@ -436,13 +298,7 @@
   ],
   "generator": "pub",
   "generatorVersion": "3.14.0",
-<<<<<<< HEAD
   "flutterRoot": "file:///C:/Users/umiu8/Downloads/flutter_windows_3.50.1-stable/flutter",
   "flutterVersion": "3.50.1",
   "pubCache": "file:///C:/Users/umiu8/AppData/Local/Pub/Cache"
-=======
-  "flutterRoot": "file:///C:/src/flutter",
-  "flutterVersion": "3.50.1",
-  "pubCache": "file:///C:/Users/2yyni/AppData/Local/Pub/Cache"
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
 }
