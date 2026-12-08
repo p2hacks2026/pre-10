@@ -1,15 +1,5 @@
 {
   "roots": [
-<<<<<<< HEAD
-    "p2_magutaku"
-  ],
-  "packages": [
-    {
-      "name": "p2_magutaku",
-      "version": "1.0.0+1",
-      "dependencies": [
-        "cupertino_icons",
-=======
     "pre_10"
   ],
   "packages": [
@@ -21,7 +11,6 @@
         "cupertino_icons",
         "firebase_auth",
         "firebase_core",
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
         "flutter",
         "material_ui"
       ],
@@ -56,8 +45,6 @@
       ]
     },
     {
-<<<<<<< HEAD
-=======
       "name": "cloud_firestore",
       "version": "7.2.0",
       "dependencies": [
@@ -111,7 +98,6 @@
       ]
     },
     {
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "flutter",
       "version": "0.0.0",
       "dependencies": [
@@ -125,8 +111,6 @@
       ]
     },
     {
-<<<<<<< HEAD
-=======
       "name": "lints",
       "version": "6.1.0",
       "dependencies": []
@@ -160,14 +144,11 @@
       ]
     },
     {
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "vector_math",
       "version": "2.4.3",
       "dependencies": []
     },
     {
-<<<<<<< HEAD
-=======
       "name": "stack_trace",
       "version": "1.12.2",
       "dependencies": [
@@ -204,7 +185,6 @@
       ]
     },
     {
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "test_api",
       "version": "0.7.14",
       "dependencies": [
@@ -220,93 +200,81 @@
       ]
     },
     {
-<<<<<<< HEAD
-      "name": "stream_channel",
-      "version": "2.1.4",
+      "name": "cloud_firestore_platform_interface",
+      "version": "8.2.0",
       "dependencies": [
-        "async"
-      ]
-    },
-    {
-      "name": "stack_trace",
-      "version": "1.12.2",
-      "dependencies": [
-        "path"
-      ]
-    },
-    {
-      "name": "path",
-      "version": "1.9.1",
-      "dependencies": []
-    },
-    {
-      "name": "meta",
-      "version": "1.19.0",
-      "dependencies": []
-    },
-    {
-      "name": "matcher",
-      "version": "0.12.20",
-      "dependencies": [
-        "async",
-        "meta",
-        "stack_trace",
-        "term_glyph",
-        "test_api"
-      ]
-    },
-    {
-      "name": "leak_tracker_flutter_testing",
-      "version": "3.0.10",
-      "dependencies": [
+        "_flutterfire_internals",
+        "collection",
+        "firebase_core",
         "flutter",
-        "leak_tracker",
-        "leak_tracker_testing",
-        "matcher",
-        "meta"
+        "meta",
+        "plugin_platform_interface"
       ]
     },
     {
-      "name": "fake_async",
-      "version": "1.3.3",
+      "name": "firebase_core_platform_interface",
+      "version": "8.2.0",
       "dependencies": [
-        "clock",
-        "collection"
+        "collection",
+        "flutter",
+        "meta",
+        "plugin_platform_interface"
       ]
     },
     {
-      "name": "collection",
-      "version": "1.19.1",
-      "dependencies": []
+      "name": "cloud_firestore_web",
+      "version": "5.9.0",
+      "dependencies": [
+        "_flutterfire_internals",
+        "cloud_firestore_platform_interface",
+        "collection",
+        "firebase_core",
+        "firebase_core_web",
+        "flutter",
+        "flutter_web_plugins"
+      ]
     },
     {
-      "name": "clock",
-      "version": "1.1.3",
-      "dependencies": []
+      "name": "firebase_auth_platform_interface",
+      "version": "9.2.0",
+      "dependencies": [
+        "_flutterfire_internals",
+        "collection",
+        "firebase_core",
+        "flutter",
+        "http",
+        "meta",
+        "plugin_platform_interface"
+      ]
     },
     {
-      "name": "sky_engine",
-      "version": "0.0.0",
-      "dependencies": []
+      "name": "firebase_auth_web",
+      "version": "6.4.0",
+      "dependencies": [
+        "firebase_auth_platform_interface",
+        "firebase_core",
+        "firebase_core_web",
+        "flutter",
+        "flutter_web_plugins",
+        "http_parser",
+        "meta",
+        "web"
+      ]
     },
     {
-=======
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
+      "name": "firebase_core_web",
+      "version": "4.2.0",
+      "dependencies": [
+        "firebase_core_platform_interface",
+        "meta",
+        "web"
+      ]
+    },
+    {
       "name": "material_color_utilities",
       "version": "0.13.0",
       "dependencies": [
         "collection"
-      ]
-    },
-    {
-<<<<<<< HEAD
-=======
-      "name": "intl",
-      "version": "0.20.3",
-      "dependencies": [
-        "clock",
-        "meta",
-        "path"
       ]
     },
     {
@@ -329,12 +297,20 @@
       ]
     },
     {
+      "name": "intl",
+      "version": "0.20.3",
+      "dependencies": [
+        "clock",
+        "meta",
+        "path"
+      ]
+    },
+    {
       "name": "sky_engine",
       "version": "0.0.0",
       "dependencies": []
     },
     {
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "listen",
       "version": "1.0.1",
       "dependencies": [
@@ -347,23 +323,12 @@
       "dependencies": []
     },
     {
-<<<<<<< HEAD
-      "name": "cupertino_icons",
-      "version": "1.0.9",
-      "dependencies": []
-    },
-    {
-      "name": "lints",
-      "version": "6.1.0",
-      "dependencies": []
-=======
       "name": "async",
       "version": "2.13.1",
       "dependencies": [
         "collection",
         "meta"
       ]
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
     },
     {
       "name": "leak_tracker_testing",
@@ -391,25 +356,6 @@
       "dependencies": []
     },
     {
-<<<<<<< HEAD
-      "name": "boolean_selector",
-      "version": "2.1.2",
-      "dependencies": [
-        "source_span",
-        "string_scanner"
-      ]
-    },
-    {
-      "name": "async",
-      "version": "2.13.1",
-      "dependencies": [
-        "collection",
-        "meta"
-      ]
-    },
-    {
-=======
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "string_scanner",
       "version": "1.4.1",
       "dependencies": [
@@ -426,137 +372,18 @@
       ]
     },
     {
-<<<<<<< HEAD
-      "name": "material_ui",
-      "version": "1.12.0",
-      "dependencies": [
-        "collection",
-        "cupertino_ui",
-        "flutter",
-        "flutter_localizations",
-        "intl",
-        "material_color_utilities",
-        "vector_math"
-      ]
-    },
-    {
-      "name": "flutter_localizations",
-      "version": "0.0.0",
-      "dependencies": [
-        "flutter",
-        "intl",
-        "path"
-      ]
-    },
-    {
-      "name": "intl",
-      "version": "0.20.3",
-      "dependencies": [
-        "clock",
-        "meta",
-        "path"
-      ]
-    },
-    {
-      "name": "cupertino_ui",
-      "version": "1.1.7",
-      "dependencies": [
-        "collection",
-        "flutter",
-        "flutter_localizations",
-        "intl"
-=======
       "name": "boolean_selector",
       "version": "2.1.2",
       "dependencies": [
         "source_span",
         "string_scanner"
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       ]
     },
     {
-      "name": "vm_service",
-      "version": "15.4.0",
-      "dependencies": []
-<<<<<<< HEAD
-=======
-    },
-    {
-      "name": "firebase_core_platform_interface",
-      "version": "8.2.0",
+      "name": "plugin_platform_interface",
+      "version": "2.1.8",
       "dependencies": [
-        "collection",
-        "flutter",
-        "meta",
-        "plugin_platform_interface"
-      ]
-    },
-    {
-      "name": "cloud_firestore_web",
-      "version": "5.9.0",
-      "dependencies": [
-        "_flutterfire_internals",
-        "cloud_firestore_platform_interface",
-        "collection",
-        "firebase_core",
-        "firebase_core_web",
-        "flutter",
-        "flutter_web_plugins"
-      ]
-    },
-    {
-      "name": "flutter_web_plugins",
-      "version": "0.0.0",
-      "dependencies": [
-        "flutter"
-      ]
-    },
-    {
-      "name": "cloud_firestore_platform_interface",
-      "version": "8.2.0",
-      "dependencies": [
-        "_flutterfire_internals",
-        "collection",
-        "firebase_core",
-        "flutter",
-        "meta",
-        "plugin_platform_interface"
-      ]
-    },
-    {
-      "name": "firebase_auth_web",
-      "version": "6.4.0",
-      "dependencies": [
-        "firebase_auth_platform_interface",
-        "firebase_core",
-        "firebase_core_web",
-        "flutter",
-        "flutter_web_plugins",
-        "http_parser",
-        "meta",
-        "web"
-      ]
-    },
-    {
-      "name": "firebase_auth_platform_interface",
-      "version": "9.2.0",
-      "dependencies": [
-        "_flutterfire_internals",
-        "collection",
-        "firebase_core",
-        "flutter",
-        "http",
-        "meta",
-        "plugin_platform_interface"
-      ]
-    },
-    {
-      "name": "firebase_core_web",
-      "version": "4.2.0",
-      "dependencies": [
-        "firebase_core_platform_interface",
-        "meta",
-        "web"
+        "meta"
       ]
     },
     {
@@ -571,15 +398,20 @@
       ]
     },
     {
-      "name": "web",
-      "version": "1.1.2",
-      "dependencies": []
+      "name": "flutter_web_plugins",
+      "version": "0.0.0",
+      "dependencies": [
+        "flutter"
+      ]
     },
     {
-      "name": "plugin_platform_interface",
-      "version": "2.1.8",
+      "name": "http",
+      "version": "1.6.0",
       "dependencies": [
-        "meta"
+        "async",
+        "http_parser",
+        "meta",
+        "web"
       ]
     },
     {
@@ -593,22 +425,21 @@
       ]
     },
     {
+      "name": "web",
+      "version": "1.1.2",
+      "dependencies": []
+    },
+    {
+      "name": "vm_service",
+      "version": "15.4.0",
+      "dependencies": []
+    },
+    {
       "name": "typed_data",
       "version": "1.4.0",
       "dependencies": [
         "collection"
       ]
-    },
-    {
-      "name": "http",
-      "version": "1.6.0",
-      "dependencies": [
-        "async",
-        "http_parser",
-        "meta",
-        "web"
-      ]
->>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
     }
   ],
   "configVersion": 1
