@@ -1,5 +1,6 @@
 {
   "roots": [
+<<<<<<< HEAD
     "p2_magutaku"
   ],
   "packages": [
@@ -8,6 +9,19 @@
       "version": "1.0.0+1",
       "dependencies": [
         "cupertino_icons",
+=======
+    "pre_10"
+  ],
+  "packages": [
+    {
+      "name": "pre_10",
+      "version": "1.0.0+1",
+      "dependencies": [
+        "cloud_firestore",
+        "cupertino_icons",
+        "firebase_auth",
+        "firebase_core",
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
         "flutter",
         "material_ui"
       ],
@@ -42,6 +56,62 @@
       ]
     },
     {
+<<<<<<< HEAD
+=======
+      "name": "cloud_firestore",
+      "version": "7.2.0",
+      "dependencies": [
+        "cloud_firestore_platform_interface",
+        "cloud_firestore_web",
+        "collection",
+        "firebase_core",
+        "firebase_core_platform_interface",
+        "flutter",
+        "meta"
+      ]
+    },
+    {
+      "name": "firebase_auth",
+      "version": "7.1.0",
+      "dependencies": [
+        "firebase_auth_platform_interface",
+        "firebase_auth_web",
+        "firebase_core",
+        "firebase_core_platform_interface",
+        "flutter",
+        "meta"
+      ]
+    },
+    {
+      "name": "firebase_core",
+      "version": "5.2.0",
+      "dependencies": [
+        "firebase_core_platform_interface",
+        "firebase_core_web",
+        "flutter",
+        "meta"
+      ]
+    },
+    {
+      "name": "cupertino_icons",
+      "version": "1.0.9",
+      "dependencies": []
+    },
+    {
+      "name": "material_ui",
+      "version": "1.13.0",
+      "dependencies": [
+        "collection",
+        "cupertino_ui",
+        "flutter",
+        "flutter_localizations",
+        "intl",
+        "material_color_utilities",
+        "vector_math"
+      ]
+    },
+    {
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "flutter",
       "version": "0.0.0",
       "dependencies": [
@@ -55,11 +125,86 @@
       ]
     },
     {
+<<<<<<< HEAD
+=======
+      "name": "lints",
+      "version": "6.1.0",
+      "dependencies": []
+    },
+    {
+      "name": "stream_channel",
+      "version": "2.1.4",
+      "dependencies": [
+        "async"
+      ]
+    },
+    {
+      "name": "meta",
+      "version": "1.19.0",
+      "dependencies": []
+    },
+    {
+      "name": "collection",
+      "version": "1.19.1",
+      "dependencies": []
+    },
+    {
+      "name": "leak_tracker_flutter_testing",
+      "version": "3.0.10",
+      "dependencies": [
+        "flutter",
+        "leak_tracker",
+        "leak_tracker_testing",
+        "matcher",
+        "meta"
+      ]
+    },
+    {
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "vector_math",
       "version": "2.4.3",
       "dependencies": []
     },
     {
+<<<<<<< HEAD
+=======
+      "name": "stack_trace",
+      "version": "1.12.2",
+      "dependencies": [
+        "path"
+      ]
+    },
+    {
+      "name": "clock",
+      "version": "1.1.3",
+      "dependencies": []
+    },
+    {
+      "name": "fake_async",
+      "version": "1.3.3",
+      "dependencies": [
+        "clock",
+        "collection"
+      ]
+    },
+    {
+      "name": "path",
+      "version": "1.9.1",
+      "dependencies": []
+    },
+    {
+      "name": "matcher",
+      "version": "0.12.20",
+      "dependencies": [
+        "async",
+        "meta",
+        "stack_trace",
+        "term_glyph",
+        "test_api"
+      ]
+    },
+    {
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "test_api",
       "version": "0.7.14",
       "dependencies": [
@@ -75,6 +220,7 @@
       ]
     },
     {
+<<<<<<< HEAD
       "name": "stream_channel",
       "version": "2.1.4",
       "dependencies": [
@@ -144,6 +290,8 @@
       "dependencies": []
     },
     {
+=======
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "material_color_utilities",
       "version": "0.13.0",
       "dependencies": [
@@ -151,6 +299,42 @@
       ]
     },
     {
+<<<<<<< HEAD
+=======
+      "name": "intl",
+      "version": "0.20.3",
+      "dependencies": [
+        "clock",
+        "meta",
+        "path"
+      ]
+    },
+    {
+      "name": "flutter_localizations",
+      "version": "0.0.0",
+      "dependencies": [
+        "flutter",
+        "intl",
+        "path"
+      ]
+    },
+    {
+      "name": "cupertino_ui",
+      "version": "1.1.8",
+      "dependencies": [
+        "collection",
+        "flutter",
+        "flutter_localizations",
+        "intl"
+      ]
+    },
+    {
+      "name": "sky_engine",
+      "version": "0.0.0",
+      "dependencies": []
+    },
+    {
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "listen",
       "version": "1.0.1",
       "dependencies": [
@@ -163,6 +347,7 @@
       "dependencies": []
     },
     {
+<<<<<<< HEAD
       "name": "cupertino_icons",
       "version": "1.0.9",
       "dependencies": []
@@ -171,6 +356,14 @@
       "name": "lints",
       "version": "6.1.0",
       "dependencies": []
+=======
+      "name": "async",
+      "version": "2.13.1",
+      "dependencies": [
+        "collection",
+        "meta"
+      ]
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
     },
     {
       "name": "leak_tracker_testing",
@@ -198,6 +391,7 @@
       "dependencies": []
     },
     {
+<<<<<<< HEAD
       "name": "boolean_selector",
       "version": "2.1.2",
       "dependencies": [
@@ -214,6 +408,8 @@
       ]
     },
     {
+=======
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       "name": "string_scanner",
       "version": "1.4.1",
       "dependencies": [
@@ -230,6 +426,7 @@
       ]
     },
     {
+<<<<<<< HEAD
       "name": "material_ui",
       "version": "1.12.0",
       "dependencies": [
@@ -268,12 +465,150 @@
         "flutter",
         "flutter_localizations",
         "intl"
+=======
+      "name": "boolean_selector",
+      "version": "2.1.2",
+      "dependencies": [
+        "source_span",
+        "string_scanner"
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
       ]
     },
     {
       "name": "vm_service",
       "version": "15.4.0",
       "dependencies": []
+<<<<<<< HEAD
+=======
+    },
+    {
+      "name": "firebase_core_platform_interface",
+      "version": "8.2.0",
+      "dependencies": [
+        "collection",
+        "flutter",
+        "meta",
+        "plugin_platform_interface"
+      ]
+    },
+    {
+      "name": "cloud_firestore_web",
+      "version": "5.9.0",
+      "dependencies": [
+        "_flutterfire_internals",
+        "cloud_firestore_platform_interface",
+        "collection",
+        "firebase_core",
+        "firebase_core_web",
+        "flutter",
+        "flutter_web_plugins"
+      ]
+    },
+    {
+      "name": "flutter_web_plugins",
+      "version": "0.0.0",
+      "dependencies": [
+        "flutter"
+      ]
+    },
+    {
+      "name": "cloud_firestore_platform_interface",
+      "version": "8.2.0",
+      "dependencies": [
+        "_flutterfire_internals",
+        "collection",
+        "firebase_core",
+        "flutter",
+        "meta",
+        "plugin_platform_interface"
+      ]
+    },
+    {
+      "name": "firebase_auth_web",
+      "version": "6.4.0",
+      "dependencies": [
+        "firebase_auth_platform_interface",
+        "firebase_core",
+        "firebase_core_web",
+        "flutter",
+        "flutter_web_plugins",
+        "http_parser",
+        "meta",
+        "web"
+      ]
+    },
+    {
+      "name": "firebase_auth_platform_interface",
+      "version": "9.2.0",
+      "dependencies": [
+        "_flutterfire_internals",
+        "collection",
+        "firebase_core",
+        "flutter",
+        "http",
+        "meta",
+        "plugin_platform_interface"
+      ]
+    },
+    {
+      "name": "firebase_core_web",
+      "version": "4.2.0",
+      "dependencies": [
+        "firebase_core_platform_interface",
+        "meta",
+        "web"
+      ]
+    },
+    {
+      "name": "_flutterfire_internals",
+      "version": "1.4.0",
+      "dependencies": [
+        "collection",
+        "firebase_core",
+        "firebase_core_platform_interface",
+        "flutter",
+        "meta"
+      ]
+    },
+    {
+      "name": "web",
+      "version": "1.1.2",
+      "dependencies": []
+    },
+    {
+      "name": "plugin_platform_interface",
+      "version": "2.1.8",
+      "dependencies": [
+        "meta"
+      ]
+    },
+    {
+      "name": "http_parser",
+      "version": "4.1.2",
+      "dependencies": [
+        "collection",
+        "source_span",
+        "string_scanner",
+        "typed_data"
+      ]
+    },
+    {
+      "name": "typed_data",
+      "version": "1.4.0",
+      "dependencies": [
+        "collection"
+      ]
+    },
+    {
+      "name": "http",
+      "version": "1.6.0",
+      "dependencies": [
+        "async",
+        "http_parser",
+        "meta",
+        "web"
+      ]
+>>>>>>> 1013bb7e35e49e419bcb92821419fb12c033b373
     }
   ],
   "configVersion": 1
