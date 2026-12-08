@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'setting.dart';
 import 'common_widgets.dart';
 
+//Googleログイン用
+import 'package:firebase_auth/firebase_auth.dart';
+
 class SplashScreen extends StatelessWidget {
   final VoidCallback onNext;
 
@@ -400,10 +403,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 /// iPhone 16 - 31：ログイン画面
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   final VoidCallback onLoginSuccess;
 
   const LoginScreen({super.key, required this.onLoginSuccess});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen>{
+  bool _isLoading = false;
+
+  Future<void> _signInWithProvider(AuthProvider provider) async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+
+    try {
+    if (provider is GoogleAuthProvider) {
+      await FirebaseAuth.instance.signInWithPopup(provider);
+    } else {
+      await FirebaseAuth.instance.signInWithProvider(provider);
+    }
+    if (!mounted) return;
+    widget.onLoginSuccess();
+  } on FirebaseAuthException catch (e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(e.message ?? 'ログインに失敗しました（${e.code}）'),
+      ),
+    );
+    } catch (e, st) {
+      debugPrint('Login error: $e');
+      debugPrint('$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ログイン処理中にエラーが発生しました')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -426,7 +469,9 @@ class LoginScreen extends StatelessWidget {
             width: double.infinity,
             height: 44,
             child: ElevatedButton.icon(
-              onPressed: onLoginSuccess,
+              onPressed: _isLoading
+                  ? null : widget.onLoginSuccess,
+                  //: () => _signInWithProvider(AppleAuthProvider()),
               icon: const Icon(Icons.apple, size: 20, color: Colors.white),
               label: const Text(
                 'Appleで続ける',
@@ -448,7 +493,9 @@ class LoginScreen extends StatelessWidget {
             width: double.infinity,
             height: 44,
             child: ElevatedButton(
-              onPressed: onLoginSuccess,
+              onPressed: _isLoading
+                  ? null
+                  : () => _signInWithProvider(GoogleAuthProvider()),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.royalBlue,
                 elevation: 0,
