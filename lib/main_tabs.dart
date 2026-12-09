@@ -1,0 +1,1070 @@
+import 'package:flutter/material.dart';
+import 'models.dart';
+import 'common_widgets.dart';
+import 'post_detail_sheet.dart';
+
+class HomeFeedScreen extends StatefulWidget {
+  final AppStore store;
+
+  const HomeFeedScreen({super.key, required this.store});
+
+  @override
+  State<HomeFeedScreen> createState() => _HomeFeedScreenState();
+}
+
+class _HomeFeedScreenState extends State<HomeFeedScreen> {
+  int _tabIndex = 0;
+  final List _tabs = const ['みんなの「！」', '投稿', 'ちがい'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(18, 10, 18, 6),
+              child: IExclamationLogo(size: 28),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Row(
+                children: List.generate(_tabs.length, (idx) {
+                  final active = _tabIndex == idx;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: idx < 2 ? 8 : 0),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _tabIndex = idx),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          decoration: BoxDecoration(
+                            color: active
+                                ? AppColors.primaryBlue
+                                : AppColors.softBlueBg,
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            _tabs[idx] as String,
+                            style: TextStyle(
+                              color: active
+                                  ? Colors.white
+                                  : AppColors.primaryBlue,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+            Expanded(
+              child: AnimatedBuilder(
+                animation: widget.store,
+                builder: (context, _) {
+                  if (_tabIndex == 0) {
+                    return _buildEveryoneTab();
+                  } else if (_tabIndex == 1) {
+                    return _buildPostsTab(showDifferenceBanner: false);
+                  } else {
+                    return _buildPostsTab(showDifferenceBanner: true);
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEveryoneTab() {
+    final answers = widget.store.everyoneAnswers;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.borderGray),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.softBlueBg,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Text(
+                        'みんなの回答',
+                        style: TextStyle(
+                          color: AppColors.primaryBlue,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      '「！」この形\n何に見える？',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'みんなの理由も見てみよう！',
+                      style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              Image.asset(
+                'assets/images/exclamation_red.png',
+                height: 82,
+                errorBuilder: (_, __, ___) => const Text(
+                  '!',
+                  style: TextStyle(
+                    color: AppColors.accentRed,
+                    fontSize: 78,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        ...List.generate(answers.length, (i) {
+          final item = answers[i] as AnswerItem;
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.borderGray),
+            ),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.placeholderGray,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.text,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        '理由:${item.reason}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => widget.store.toggleAnswerExclamation(i),
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: item.isExclaimed
+                          ? AppColors.accentRed
+                          : Colors.white,
+                      border: Border.all(color: AppColors.accentRed, width: 1.5),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '!',
+                      style: TextStyle(
+                        color: item.isExclaimed
+                            ? Colors.white
+                            : AppColors.accentRed,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildPostsTab({required bool showDifferenceBanner}) {
+    return _SwipeCardStack(
+      store: widget.store,
+      posts: widget.store.posts,
+      showDifferenceBanner: showDifferenceBanner,
+    );
+  }
+}
+
+class _SwipeCardStack extends StatefulWidget {
+  final AppStore store;
+  final List posts;
+  final bool showDifferenceBanner;
+
+  const _SwipeCardStack({
+    required this.store,
+    required this.posts,
+    required this.showDifferenceBanner,
+  });
+
+  @override
+  State<_SwipeCardStack> createState() => _SwipeCardStackState();
+}
+
+class _SwipeCardStackState extends State<_SwipeCardStack> {
+  int _topIndex = 0;
+  Offset _dragOffset = Offset.zero;
+  bool _isDragging = false;
+
+  void _openDetail(PostItem post) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PostDetailSheet(store: widget.store, postId: post.id),
+      ),
+    );
+  }
+
+  void _completeSwipe({required bool liked}) {
+    if (widget.posts.isEmpty) return;
+    final idx = _topIndex % widget.posts.length;
+    final post = widget.posts[idx] as PostItem;
+
+    if (liked && !post.isExclaimed) {
+      widget.store.togglePostExclamation(post.id);
+    }
+
+    setState(() {
+      _dragOffset = Offset.zero;
+      _isDragging = false;
+      _topIndex = (_topIndex + 1) % widget.posts.length;
+    });
+  }
+
+  void _onPanUpdate(DragUpdateDetails details) {
+    setState(() {
+      _isDragging = true;
+      _dragOffset += details.delta;
+    });
+  }
+
+  void _onPanEnd(DragEndDetails details) {
+    const threshold = 95.0;
+    if (_dragOffset.dx > threshold) {
+      _completeSwipe(liked: true);
+    } else if (_dragOffset.dx < -threshold) {
+      _completeSwipe(liked: false);
+    } else {
+      setState(() {
+        _isDragging = false;
+        _dragOffset = Offset.zero;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.posts.isEmpty) {
+      return const Center(child: Text('まだ投稿がありません'));
+    }
+
+    final count = widget.posts.length;
+    final currentIdx = _topIndex % count;
+    final nextIdx = (_topIndex + 1) % count;
+
+    final currentPost = widget.posts[currentIdx] as PostItem;
+    final nextPost = widget.posts[nextIdx] as PostItem;
+
+    final angle = (_dragOffset.dx / 380).clamp(-0.22, 0.22);
+    final likeOpacity = (_dragOffset.dx / 90).clamp(0.0, 1.0);
+    final nopeOpacity = (-_dragOffset.dx / 90).clamp(0.0, 1.0);
+
+    return Column(
+      children: [
+        if (widget.showDifferenceBanner)
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.softBlueBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              'あなたと発想の軸が違うユーザーの発見をピックアップ！',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryBlue,
+              ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                '← スキップ　／　「！」で図鑑へ →',
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              ),
+              Text(
+                '${currentIdx + 1} / $count',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primaryBlue,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (count > 1)
+                Transform.scale(
+                  scale: 0.94,
+                  child: Transform.translate(
+                    offset: const Offset(0, 10),
+                    child: IgnorePointer(
+                      child: _buildCardSurface(
+                        post: nextPost,
+                        likeOpacity: 0,
+                        nopeOpacity: 0,
+                      ),
+                    ),
+                  ),
+                ),
+              AnimatedContainer(
+                duration: _isDragging
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                transform: Matrix4.identity()
+                  ..translate(_dragOffset.dx, _dragOffset.dy * 0.4)
+                  ..rotateZ(angle),
+                transformAlignment: Alignment.center,
+                child: GestureDetector(
+                  onPanUpdate: _onPanUpdate,
+                  onPanEnd: _onPanEnd,
+                  child: _buildCardSurface(
+                    post: currentPost,
+                    likeOpacity: likeOpacity,
+                    nopeOpacity: nopeOpacity,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _ActionCircleButton(
+                icon: Icons.close_rounded,
+                color: AppColors.textMuted,
+                bgColor: const Color(0xFFF3F4F6),
+                size: 52,
+                onTap: () => _completeSwipe(liked: false),
+              ),
+              _ActionCircleButton(
+                icon: Icons.chat_bubble_outline_rounded,
+                color: AppColors.primaryBlue,
+                bgColor: AppColors.softBlueBg,
+                size: 46,
+                onTap: () => _openDetail(currentPost),
+              ),
+              GestureDetector(
+                onTap: () => _completeSwipe(liked: true),
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.accentRed,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x28E02B2B),
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    '!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 26,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCardSurface({
+    required PostItem post,
+    required double likeOpacity,
+    required double nopeOpacity,
+  }) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.borderGray, width: 1.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x18000000),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 17,
+                backgroundColor: AppColors.placeholderGray,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                post.authorName,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.softBlueBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  '写真タップで注目＆コメント',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppColors.primaryBlue,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _openDetail(post),
+              child: Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: post.cardColor,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          post.promptTitle,
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Icon(
+                          Icons.touch_app_outlined,
+                          color: AppColors.textMuted,
+                          size: 22,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (likeOpacity > 0)
+                    Positioned(
+                      top: 16,
+                      left: 16,
+                      child: Opacity(
+                        opacity: likeOpacity,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: AppColors.accentRed,
+                              width: 2.5,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.white.withAlpha(220),
+                          ),
+                          child: const Text(
+                            '「！」',
+                            style: TextStyle(
+                              color: AppColors.accentRed,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (nopeOpacity > 0)
+                    Positioned(
+                      top: 16,
+                      right: 16,
+                      child: Opacity(
+                        opacity: nopeOpacity,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: AppColors.textMuted,
+                              width: 2.5,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.white.withAlpha(220),
+                          ),
+                          child: const Text(
+                            'NEXT',
+                            style: TextStyle(
+                              color: AppColors.textMuted,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            post.discoveryText,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(
+                Icons.priority_high,
+                color: AppColors.accentRed,
+                size: 18,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '${post.exclamationCount}',
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+              const SizedBox(width: 16),
+              const Icon(Icons.chat_bubble_outline, size: 17),
+              const SizedBox(width: 6),
+              Text(
+                '${post.commentCount}',
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionCircleButton extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final Color bgColor;
+  final double size;
+  final VoidCallback onTap;
+
+  const _ActionCircleButton({
+    required this.icon,
+    required this.color,
+    required this.bgColor,
+    required this.size,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: bgColor,
+        ),
+        alignment: Alignment.center,
+        child: Icon(icon, color: color, size: size * 0.48),
+      ),
+    );
+  }
+}
+
+class CreatePostScreen extends StatefulWidget {
+  final AppStore store;
+
+  const CreatePostScreen({super.key, required this.store});
+
+  @override
+  State<CreatePostScreen> createState() => _CreatePostScreenState();
+}
+
+class _CreatePostScreenState extends State<CreatePostScreen> {
+  int _mode = 0;
+  int _selectedPhotoIndex = 0;
+  Offset? _stampOffset;
+
+  final TextEditingController _symbolController = TextEditingController();
+  final TextEditingController _discoveryController = TextEditingController();
+
+  @override
+  void dispose() {
+    _symbolController.dispose();
+    _discoveryController.dispose();
+    super.dispose();
+  }
+
+  void _submitPost({required bool isSymbol}) {
+    final discovery = _discoveryController.text.trim().isEmpty
+        ? '新しい発見があった！'
+        : _discoveryController.text.trim();
+    final prompt = isSymbol
+        ? (_symbolController.text.trim().isEmpty
+            ? '「∞」何に見える？'
+            : '「${_symbolController.text.trim()}」何に見える？')
+        : '写真で見つけた発見 #${_selectedPhotoIndex + 1}';
+
+    final fx = _stampOffset == null ? 0.5 : (_stampOffset!.dx / 310).clamp(0.1, 0.9);
+    final fy = _stampOffset == null ? 0.5 : (_stampOffset!.dy / 250).clamp(0.1, 0.9);
+
+    widget.store.addPost(
+      promptTitle: prompt,
+      discoveryText: discovery,
+      focusX: fx,
+      focusY: fy,
+    );
+    setState(() {
+      _mode = 4;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_mode == 0) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Text(
+                  'お題をつくる',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'どんなお題で\n発想してみる？',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 36),
+                _TopicOptionCard(
+                  icon: Icons.question_mark_rounded,
+                  title: '記号からつくる',
+                  subtitle: '♡、?、∞などの\n記号を選ぼう！',
+                  onTap: () {
+                    _discoveryController.clear();
+                    setState(() => _mode = 1);
+                  },
+                ),
+                const SizedBox(height: 18),
+                _TopicOptionCard(
+                  icon: Icons.image_outlined,
+                  title: '写真からつくる',
+                  subtitle: 'お気に入りの写真や\n最近の一枚を使おう！',
+                  onTap: () {
+                    _discoveryController.clear();
+                    _stampOffset = null;
+                    setState(() => _mode = 2);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_mode == 1) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.chevron_left, color: AppColors.textDark),
+            onPressed: () => setState(() => _mode = 0),
+          ),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('記号', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _symbolController,
+                decoration: InputDecoration(
+                  hintText: '例：♡、∞',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text('発見！', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _discoveryController,
+                decoration: InputDecoration(
+                  hintText: '例：嬉しい気持ちになる！お花に見える！',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Center(
+                child: PrimaryPillButton(
+                  label: '投稿する',
+                  onPressed: () => _submitPost(isSymbol: true),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_mode == 2) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.chevron_left, color: AppColors.textDark),
+            onPressed: () => setState(() => _mode = 0),
+          ),
+          title: const Text(
+            '最近の項目 ⌄',
+            style: TextStyle(color: AppColors.textDark, fontSize: 14),
+          ),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: GridView.builder(
+            itemCount: 9,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 4,
+              mainAxisSpacing: 4,
+            ),
+            itemBuilder: (context, idx) {
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _selectedPhotoIndex = idx;
+                    _mode = 3;
+                  });
+                },
+                child: Container(
+                  color: AppColors.placeholderGray,
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.photo_outlined,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    }
+
+    if (_mode == 3) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.chevron_left, color: AppColors.textDark),
+            onPressed: () => setState(() => _mode = 2),
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GestureDetector(
+                onTapDown: (details) {
+                  setState(() => _stampOffset = details.localPosition);
+                },
+                child: Container(
+                  height: 250,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.placeholderGray,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Stack(
+                    children: [
+                      const Center(
+                        child: Text(
+                          'タップして「！」スタンプを配置',
+                          style: TextStyle(color: AppColors.textMuted),
+                        ),
+                      ),
+                      if (_stampOffset != null)
+                        Positioned(
+                          left: _stampOffset!.dx - 16,
+                          top: _stampOffset!.dy - 16,
+                          child: const CircleAvatar(
+                            radius: 16,
+                            backgroundColor: AppColors.accentRed,
+                            child: Text(
+                              '!',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.softRedBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'この「！」スタンプした写真の中で発見した発想を書いてみよう！',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.accentRed,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    CircleAvatar(
+                      radius: 14,
+                      backgroundColor: Colors.white,
+                      child: Text(
+                        '!',
+                        style: TextStyle(
+                          color: AppColors.accentRed,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text('発見！', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _discoveryController,
+                decoration: InputDecoration(
+                  hintText: '例：嬉しい気持ちになる！お花に見える！',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Center(
+                child: PrimaryPillButton(
+                  label: '投稿する',
+                  onPressed: () => _submitPost(isSymbol: false),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const IExclamationLogo(size: 64, showConfetti: true),
+              const SizedBox(height: 20),
+              const Text(
+                '投稿が完了しました！',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'あなたの発想が、\n誰かの「！」になるかも...',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 32),
+              PrimaryPillButton(
+                label: 'お題選択にもどる',
+                onPressed: () => setState(() => _mode = 0),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopicOptionCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _TopicOptionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.borderGray),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 42, color: AppColors.primaryBlue),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
