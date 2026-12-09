@@ -1,10 +1,85 @@
 import 'package:flutter/material.dart';
-import 'setting.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'models.dart';
+import 'common_widgets.dart';
+
+class SplashScreen extends StatelessWidget {
+  final VoidCallback onFinished;
+
+  const SplashScreen({super.key, required this.onFinished});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onFinished,
+      child: Stack(
+        children: [
+          Positioned(
+            top: -20,
+            left: -55,
+            child: Container(
+              width: 145,
+              height: 175,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryBlue,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -35,
+            left: -20,
+            child: Container(
+              width: 115,
+              height: 115,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryBlue,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -25,
+            right: -35,
+            child: Container(
+              width: 135,
+              height: 145,
+              decoration: const BoxDecoration(
+                color: AppColors.accentRed,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const IExclamationLogo(size: 64),
+                const SizedBox(height: 32),
+                const Text(
+                  '自分の「i」と、\n新発見「!」に出会う。',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class OnboardingScreen extends StatefulWidget {
-  final VoidCallback onFinish;
+  final VoidCallback onComplete;
 
-  const OnboardingScreen({super.key, required this.onFinish});
+  const OnboardingScreen({super.key, required this.onComplete});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -20,14 +95,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _goNextOrFinish() {
+  void _goNextOrComplete() {
     if (_page < 2) {
       _controller.nextPage(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
       );
     } else {
-      widget.onFinish();
+      widget.onComplete();
     }
   }
 
@@ -64,7 +139,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ],
           ),
-          // ドットインジケーター
           Positioned(
             left: 0,
             right: 0,
@@ -80,22 +154,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: active ? AppColors.royalBlue : AppColors.grayBox,
+                    color: active ? AppColors.primaryBlue : AppColors.borderGray,
                   ),
                 );
               }),
             ),
           ),
-          // スキップボタン
           Positioned(
             right: 24,
             bottom: 26,
             child: TextButton(
-              onPressed: widget.onFinish,
+              onPressed: widget.onComplete,
               child: const Text(
                 'スキップ',
                 style: TextStyle(
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryBlue,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -116,12 +189,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _goNextOrFinish,
+      onTap: _goNextOrComplete,
       child: Stack(
         children: [
-          // 青・赤の背景シェイプ
           ..._buildDecorations(index),
-          // コンテンツ
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Column(
@@ -133,7 +204,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.darkNavy,
+                    color: AppColors.textDark,
                     height: 1.45,
                   ),
                 ),
@@ -144,7 +215,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.darkNavy,
+                    color: AppColors.textDark,
                     height: 1.65,
                   ),
                 ),
@@ -158,7 +229,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: 170,
                         height: 170,
                         decoration: BoxDecoration(
-                          color: AppColors.softLavender,
+                          color: AppColors.softBlueBg,
                           borderRadius: BorderRadius.circular(28),
                         ),
                         child: const Center(
@@ -167,7 +238,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             style: TextStyle(
                               fontSize: 64,
                               fontWeight: FontWeight.w900,
-                              color: AppColors.crimsonRed,
+                              color: AppColors.accentRed,
                             ),
                           ),
                         ),
@@ -182,7 +253,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.darkNavy,
+                    color: AppColors.textDark,
                     height: 1.6,
                   ),
                 ),
@@ -197,7 +268,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   List<Widget> _buildDecorations(int index) {
     if (index == 0) {
-      // 画面1：右上に赤の大きな円、左下に青の丸みシェイプ
       return [
         Positioned(
           top: -45,
@@ -206,7 +276,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 155,
             height: 155,
             decoration: const BoxDecoration(
-              color: AppColors.crimsonRed,
+              color: AppColors.accentRed,
               shape: BoxShape.circle,
             ),
           ),
@@ -220,7 +290,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               width: 105,
               height: 92,
               decoration: BoxDecoration(
-                color: AppColors.royalBlue,
+                color: AppColors.primaryBlue,
                 borderRadius: BorderRadius.circular(36),
               ),
             ),
@@ -228,7 +298,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
       ];
     } else if (index == 1) {
-      // 画面2：左上に青の丸みシェイプ、右下に赤の円
       return [
         Positioned(
           top: -36,
@@ -239,7 +308,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               width: 125,
               height: 105,
               decoration: BoxDecoration(
-                color: AppColors.royalBlue,
+                color: AppColors.primaryBlue,
                 borderRadius: BorderRadius.circular(36),
               ),
             ),
@@ -252,14 +321,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 135,
             height: 135,
             decoration: const BoxDecoration(
-              color: AppColors.crimsonRed,
+              color: AppColors.accentRed,
               shape: BoxShape.circle,
             ),
           ),
         ),
       ];
     } else {
-      // 画面3：左上に赤の円、左下に青の円
       return [
         Positioned(
           top: -38,
@@ -268,7 +336,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 145,
             height: 145,
             decoration: const BoxDecoration(
-              color: AppColors.crimsonRed,
+              color: AppColors.accentRed,
               shape: BoxShape.circle,
             ),
           ),
@@ -280,12 +348,133 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 115,
             height: 115,
             decoration: const BoxDecoration(
-              color: AppColors.royalBlue,
+              color: AppColors.primaryBlue,
               shape: BoxShape.circle,
             ),
           ),
         ),
       ];
     }
+  }
+}
+
+class LoginScreen extends StatefulWidget {
+  final VoidCallback onLogin;
+
+  const LoginScreen({super.key, required this.onLogin});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  bool _isLoading = false;
+
+  Future<void> _signInWithGoogle() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
+      if (!mounted) return;
+      widget.onLogin();
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message ?? 'ログインに失敗しました（${e.code}）'),
+        ),
+      );
+    } catch (e, st) {
+      debugPrint('Login error: $e');
+      debugPrint('$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ログイン処理中にエラーが発生しました')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 48),
+      child: Column(
+        children: [
+          const Spacer(flex: 3),
+          const Text(
+            '新しい発見に出会おう！',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textDark,
+            ),
+          ),
+          const SizedBox(height: 84),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: ElevatedButton.icon(
+              onPressed: _isLoading ? null : widget.onLogin,
+              icon: const Icon(Icons.apple, size: 20, color: Colors.white),
+              label: const Text(
+                'Appleで続ける',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryBlue,
+                elevation: 0,
+                shape: const StadiumBorder(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: ElevatedButton(
+              onPressed: _isLoading ? null : _signInWithGoogle,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryBlue,
+                elevation: 0,
+                shape: const StadiumBorder(),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'G',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Text(
+                    'Googleで続ける',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Spacer(flex: 4),
+        ],
+      ),
+    );
   }
 }
