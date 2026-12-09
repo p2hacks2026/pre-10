@@ -5,7 +5,19 @@ import 'diagnosis_flow.dart';
 import 'main_tabs.dart';
 import 'my_page_flow.dart';
 
-void main() {
+//firebase
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+//firebase ログイン用
+import 'package:firebase_auth/firebase_auth.dart';
+//import 'auth_gate.dart';認証判定画面用
+
+Future<void> main() async {
+  //アプリを立ち上げる前にfirebaseを初期化
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const IExclamationApp());
 }
 
