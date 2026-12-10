@@ -161,6 +161,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           selectedIndex: _q1ColorIndex,
           paletteColors: _paletteColors,
           onSelect: (idx) => setState(() => _q1ColorIndex = idx),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 2),
         );
       case 2:
@@ -168,6 +169,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           options: _q2Options,
           selectedValue: _q2Emotion,
           onSelect: (val) => setState(() => _q2Emotion = val),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 3),
         );
       case 3:
@@ -177,6 +179,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           options: _frequencyOptions,
           selectedValue: _q3Frequency,
           onSelect: (val) => setState(() => _q3Frequency = val),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 4),
         );
       case 4:
@@ -186,23 +189,27 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           options: _q4Options,
           selectedValue: _q4Focus,
           onSelect: (val) => setState(() => _q4Focus = val),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 5),
         );
       case 5:
         return _Q5FreeTextView(
           controller: _q5Controller,
+          onBack: _goBack,
           onNext: () => setState(() => _step = 6),
         );
       case 6:
         return _Q6ShapeView(
           controller: _q6Controller,
           fillColor: Colors.transparent,
+          onBack: _goBack,
           onNext: () => setState(() => _step = 7),
         );
       case 7:
         return _Q7ReasonView(
           controller: _q7Controller,
           isEvaluating: _isEvaluating,
+          onBack: _goBack,
           onSubmit: _submitDiagnosis,
         );
       case 8:
@@ -420,6 +427,7 @@ class _QuestionScaffold extends StatelessWidget {
   final String badgeText;
   final String questionText;
   final Widget content;
+  final VoidCallback? onBack;
   final VoidCallback onNext;
   final bool canProceed;
   final String buttonText;
@@ -429,6 +437,7 @@ class _QuestionScaffold extends StatelessWidget {
     required this.badgeText,
     required this.questionText,
     required this.content,
+    this.onBack,
     required this.onNext,
     this.canProceed = true,
     this.buttonText = 'つぎへ',
@@ -438,7 +447,7 @@ class _QuestionScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
       child: Column(
         children: [
           const SizedBox(height: 8),
@@ -472,30 +481,59 @@ class _QuestionScaffold extends StatelessWidget {
             child: content,
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: buttonText == '診断結果を見る' ? 116 : 86,
-            height: 32,
-            child: ElevatedButton(
-              onPressed: canProceed ? onNext : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: buttonColor,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: buttonColor.withOpacity(0.45),
-                disabledForegroundColor: Colors.white70,
-                elevation: 0,
-                padding: EdgeInsets.zero,
-                shape: const StadiumBorder(),
-              ),
-              child: Text(
-                buttonText,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // 左下：もどる
+              SizedBox(
+                width: 86,
+                height: 34,
+                child: OutlinedButton(
+                  onPressed: onBack,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFE8EEF8),
+                    backgroundColor: const Color(0xFFE8EEF8),
+                    side: const BorderSide(color: Color(0xFFCBD5E1)),
+                    elevation: 0,
+                    padding: EdgeInsets.zero,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: const Text(
+                    'もどる',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1D4ED8),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              // 右下：次へ（または診断結果を見る）
+              SizedBox(
+                width: buttonText == '診断結果を見る' ? 116 : 86,
+                height: 34,
+                child: ElevatedButton(
+                  onPressed: canProceed ? onNext : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: buttonColor,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: buttonColor.withOpacity(0.45),
+                    disabledForegroundColor: Colors.white70,
+                    elevation: 0,
+                    padding: EdgeInsets.zero,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(
+                    buttonText,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
         ],
       ),
     );
@@ -507,12 +545,14 @@ class _Q1ColorView extends StatelessWidget {
   final int? selectedIndex;
   final List<Color> paletteColors;
   final ValueChanged<int> onSelect;
+  final VoidCallback? onBack;
   final VoidCallback onNext;
 
   const _Q1ColorView({
     required this.selectedIndex,
     required this.paletteColors,
     required this.onSelect,
+    this.onBack,
     required this.onNext,
   });
 
@@ -525,6 +565,7 @@ class _Q1ColorView extends StatelessWidget {
       badgeText: 'Q1',
       questionText: '「!」に色を塗るとしたら\n何色？',
       canProceed: selectedIndex != null,
+      onBack: onBack,
       onNext: onNext,
       content: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -645,12 +686,14 @@ class _Q2EmotionGridView extends StatelessWidget {
   final List<String> options;
   final String? selectedValue;
   final ValueChanged<String> onSelect;
+  final VoidCallback? onBack;
   final VoidCallback onNext;
 
   const _Q2EmotionGridView({
     required this.options,
     required this.selectedValue,
     required this.onSelect,
+    this.onBack,
     required this.onNext,
   });
 
@@ -660,6 +703,7 @@ class _Q2EmotionGridView extends StatelessWidget {
       badgeText: 'Q2',
       questionText: '「!」をみたときに\n真っ先に思い浮かぶ感情は？',
       canProceed: selectedValue != null,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -716,6 +760,7 @@ class _SingleColumnChoiceView extends StatelessWidget {
   final List<String> options;
   final String? selectedValue;
   final ValueChanged<String> onSelect;
+  final VoidCallback? onBack;
   final VoidCallback onNext;
 
   const _SingleColumnChoiceView({
@@ -724,6 +769,7 @@ class _SingleColumnChoiceView extends StatelessWidget {
     required this.options,
     required this.selectedValue,
     required this.onSelect,
+    this.onBack,
     required this.onNext,
   });
 
@@ -733,6 +779,7 @@ class _SingleColumnChoiceView extends StatelessWidget {
       badgeText: badgeText,
       questionText: questionText,
       canProceed: selectedValue != null,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -782,10 +829,12 @@ class _SingleColumnChoiceView extends StatelessWidget {
 /// Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」＋中央イラスト＋自由記述
 class _Q5FreeTextView extends StatelessWidget {
   final TextEditingController controller;
+  final VoidCallback? onBack;
   final VoidCallback onNext;
 
   const _Q5FreeTextView({
     required this.controller,
+    this.onBack,
     required this.onNext,
   });
 
@@ -795,6 +844,7 @@ class _Q5FreeTextView extends StatelessWidget {
       badgeText: 'Q5',
       questionText: '夜中に「！」の下の点が抜け出した。\nどこへ行った？',
       canProceed: true,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -848,11 +898,13 @@ class _Q5FreeTextView extends StatelessWidget {
 class _Q6ShapeView extends StatelessWidget {
   final TextEditingController controller;
   final Color fillColor;
+  final VoidCallback? onBack;
   final VoidCallback onNext;
 
   const _Q6ShapeView({
     required this.controller,
     required this.fillColor,
+    this.onBack,
     required this.onNext,
   });
 
@@ -862,6 +914,7 @@ class _Q6ShapeView extends StatelessWidget {
       badgeText: 'Q6',
       questionText: '「!」この形、何に見える？',
       canProceed: true,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -914,11 +967,13 @@ class _Q6ShapeView extends StatelessWidget {
 class _Q7ReasonView extends StatelessWidget {
   final TextEditingController controller;
   final bool isEvaluating;
+  final VoidCallback? onBack;
   final VoidCallback onSubmit;
 
   const _Q7ReasonView({
     required this.controller,
     required this.isEvaluating,
+    this.onBack,
     required this.onSubmit,
   });
 
@@ -930,6 +985,7 @@ class _Q7ReasonView extends StatelessWidget {
       canProceed: !isEvaluating,
       buttonText: isEvaluating ? '分析中...' : '診断結果を見る',
       buttonColor: const Color(0xFFD9232E),
+      onBack: onBack,
       onNext: onSubmit,
       content: Center(
         child: SingleChildScrollView(
