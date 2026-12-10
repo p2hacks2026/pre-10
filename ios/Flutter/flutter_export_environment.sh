@@ -1,8 +1,8 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=C:\Users\umiu8\Downloads\flutter_windows_3.50.1-stable\flutter"
-export "FLUTTER_APPLICATION_PATH=C:\Users\umiu8\magutaku\p2_magutaku"
-export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=C:\Users\umiu8\magutaku\p2_magutaku\ios\Flutter\ephemeral\Packages\.packages\FlutterFramework"
+export "FLUTTER_ROOT=C:\Users\otoay\flutter"
+export "FLUTTER_APPLICATION_PATH=C:\Users\otoay\pre-10"
+export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=C:\Users\otoay\pre-10\ios\Flutter\ephemeral\Packages\.packages\FlutterFramework"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_TARGET=lib\main.dart"
 export "FLUTTER_BUILD_DIR=build"
