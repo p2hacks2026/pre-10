@@ -1,10 +1,23 @@
 import 'package:flutter/material.dart';
-import 'setting.dart';
-import 'intro_screens.dart';
-import 'diagnosis_screens.dart';
-import 'main_tab_screen.dart';
+import 'models.dart';
+import 'intro_flow.dart';
+import 'diagnosis_flow.dart';
+import 'main_tabs.dart';
+import 'my_page_flow.dart';
 
-void main() {
+//firebase
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+//firebase ログイン用
+import 'package:firebase_auth/firebase_auth.dart';
+//import 'auth_gate.dart';認証判定画面用
+
+Future<void> main() async {
+  //アプリを立ち上げる前にfirebaseを初期化
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const IExclamationApp());
 }
 
@@ -14,136 +27,164 @@ class IExclamationApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'i!',
+      title: 'i! 発想・診断アプリ',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: Colors.white,
-        fontFamily: 'Noto Sans JP',
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.royalBlue),
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
         useMaterial3: true,
       ),
-      home: const AppRoot(),
+      builder: (context, child) {
+        return Container(
+          color: const Color(0xFFF1F4F9),
+          alignment: Alignment.center,
+          child: Container(
+            width: 390,
+            height: 844,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(32),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x22000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      home: const AppRootFlow(),
     );
   }
 }
 
-class AppRoot extends StatefulWidget {
-  const AppRoot({super.key});
+enum AppStage { splash, onboarding, login, diagnosis, main }
+
+class AppRootFlow extends StatefulWidget {
+  const AppRootFlow({super.key});
 
   @override
-  State<AppRoot> createState() => _AppRootState();
+  State<AppRootFlow> createState() => _AppRootFlowState();
 }
 
-class _AppRootState extends State<AppRoot> {
-  // 'splash' -> 'onboarding' -> 'login' -> 'diag_start' -> 'diag_q' -> 'diag_result' -> 'main'
-  String _phase = 'splash';
-  String _nickname = 'かりん';
-
-  final List<PostItem> _posts = [
-    PostItem(
-      id: '1',
-      author: 'かりん',
-      question: 'この雲何に見える？',
-      discovery: '「お花に見えた！」',
-      likes: 21,
-      comments: 12,
-      liked: true,
-    ),
-    PostItem(
-      id: '2',
-      author: 'かりん',
-      question: 'この雲何に見える？',
-      discovery: '「お花に見えた！」',
-      likes: 21,
-      comments: 12,
-      liked: false,
-    ),
-  ];
-
-  void _addPost(String question, String discovery) {
-    setState(() {
-      _posts.insert(
-        0,
-        PostItem(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          author: _nickname.isEmpty ? 'かりん' : _nickname,
-          question: question.isEmpty ? 'この雲何に見える？' : question,
-          discovery: discovery.isEmpty ? '「お花に見えた！」' : '「$discovery」',
-          likes: 1,
-          comments: 0,
-          liked: true,
-        ),
-      );
-    });
-  }
+class _AppRootFlowState extends State<AppRootFlow> {
+  final AppStore _store = AppStore();
+  AppStage _stage = AppStage.splash;
+  int _bottomTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFCDE5FA),
-      body: Center(
-        child: Container(
-          width: AppSettings.screenWidth,
-          height: AppSettings.screenHeight,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
+    switch (_stage) {
+      case AppStage.splash:
+        return SplashScreen(
+          onFinished: () => setState(() => _stage = AppStage.onboarding),
+        );
+      case AppStage.onboarding:
+        return OnboardingScreen(
+          onComplete: () => setState(() => _stage = AppStage.login),
+        );
+      case AppStage.login:
+        return LoginScreen(
+          onLogin: () => setState(() => _stage = AppStage.diagnosis),
+        );
+      case AppStage.diagnosis:
+        return DiagnosisScreen(
+          store: _store,
+          onCompleted: () => setState(() => _stage = AppStage.main),
+        );
+      case AppStage.main:
+        return Scaffold(
+          body: IndexedStack(
+            index: _bottomTabIndex,
+            children: [
+              HomeFeedScreen(store: _store),
+              CreatePostScreen(store: _store),
+              MyPageScreen(store: _store),
             ],
           ),
-          child: _buildCurrentScreen(),
+          bottomNavigationBar: _CustomBottomNav(
+            currentIndex: _bottomTabIndex,
+            onTap: (idx) => setState(() => _bottomTabIndex = idx),
+          ),
+        );
+    }
+  }
+}
+
+class _CustomBottomNav extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const _CustomBottomNav({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      {'icon': Icons.home_outlined, 'label': 'ホーム'},
+      {'icon': Icons.add_circle_outline, 'label': '投稿'},
+      {'icon': Icons.person_outline, 'label': 'マイページ'},
+    ];
+
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(24, 6, 24, 12),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: AppColors.borderGray),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: List.generate(items.length, (i) {
+            final selected = currentIndex == i;
+            final item = items[i] as Map;
+            return GestureDetector(
+              onTap: () => onTap(i),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.softBlueBg : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      item['icon'] as IconData,
+                      size: 20,
+                      color: selected
+                          ? AppColors.primaryBlue
+                          : AppColors.textDark,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item['label'] as String,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight:
+                            selected ? FontWeight.bold : FontWeight.normal,
+                        color: selected
+                            ? AppColors.primaryBlue
+                            : AppColors.textDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
         ),
       ),
     );
-  }
-
-  Widget _buildCurrentScreen() {
-    switch (_phase) {
-      case 'splash':
-        return SplashScreen(
-          onNext: () => setState(() => _phase = 'onboarding'),
-        );
-      case 'onboarding':
-        return OnboardingScreen(
-          onFinish: () => setState(() => _phase = 'login'),
-        );
-      case 'login':
-        return LoginScreen(
-          onLoginSuccess: () => setState(() => _phase = 'diag_start'),
-        );
-      case 'diag_start':
-        return DiagnosisStartScreen(
-          onStart: () => setState(() => _phase = 'diag_q'),
-        );
-      case 'diag_q':
-        return DiagnosisQuizScreen(
-          onBack: () => setState(() => _phase = 'diag_start'),
-          onComplete: () => setState(() => _phase = 'diag_result'),
-        );
-      case 'diag_result':
-        return DiagnosisResultScreen(
-          initialNickname: _nickname,
-          onDone: (name) {
-            setState(() {
-              if (name.trim().isNotEmpty) _nickname = name.trim();
-              _phase = 'main';
-            });
-          },
-        );
-      case 'main':
-      default:
-        return MainTabScaffold(
-          nickname: _nickname,
-          onUpdateNickname: (name) => setState(() => _nickname = name),
-          posts: _posts,
-          onAddPost: _addPost,
-          onRestartDiagnosis: () => setState(() => _phase = 'diag_start'),
-        );
-    }
   }
 }

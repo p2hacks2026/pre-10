@@ -1,168 +1,352 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'setting.dart';
+import 'models.dart';
 
 class IExclamationLogo extends StatelessWidget {
-  final double scale;
-  final bool withAccentLines;
-  final bool withConfetti;
+  final double size;
+  final bool showConfetti;
 
   const IExclamationLogo({
     super.key,
-    this.scale = 1.0,
-    this.withAccentLines = false,
-    this.withConfetti = false,
+    this.size = 56,
+    this.showConfetti = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 140 * scale,
-      height: 140 * scale,
-      child: CustomPaint(
-        painter: _LogoPainter(
-          withAccentLines: withAccentLines,
-          withConfetti: withConfetti,
+    if (showConfetti) {
+      return Image.asset(
+        'assets/images/logo_confetti.png',
+        width: size * 1.9,
+        height: size * 1.9,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => SizedBox(
+          width: size * 1.8,
+          height: size * 1.6,
+          child: CustomPaint(painter: _LogoPainter(showConfetti: true)),
         ),
-      ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Transform.rotate(
+          angle: -0.16,
+          child: Text(
+            'i',
+            style: TextStyle(
+              color: AppColors.primaryBlue,
+              fontSize: size * 1.15,
+              fontWeight: FontWeight.w900,
+              height: 1.0,
+            ),
+          ),
+        ),
+        const SizedBox(width: 2),
+        Image.asset(
+          'assets/images/exclamation_red.png',
+          height: size * 1.05,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => Text(
+            '!',
+            style: TextStyle(
+              color: AppColors.accentRed,
+              fontSize: size * 1.15,
+              fontWeight: FontWeight.w900,
+              height: 1.0,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _LogoPainter extends CustomPainter {
-  final bool withAccentLines;
-  final bool withConfetti;
+  final bool showConfetti;
 
-  _LogoPainter({
-    required this.withAccentLines,
-    required this.withConfetti,
-  });
+  _LogoPainter({required this.showConfetti});
 
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
     final cy = size.height / 2;
-    final s = size.width / 140.0;
 
-    final bluePaint = Paint()..color = AppColors.royalBlue;
-    final redPaint = Paint()..color = AppColors.crimsonRed;
+    final bluePaint = Paint()..color = AppColors.primaryBlue;
+    final redPaint = Paint()..color = AppColors.accentRed;
 
-    // 左の青い「i」
     canvas.save();
-    canvas.translate(cx - 20 * s, cy);
-    canvas.rotate(-10 * math.pi / 180);
-    canvas.drawCircle(Offset(0, -34 * s), 9.5 * s, bluePaint);
+    canvas.translate(cx - size.width * 0.14, cy);
+    canvas.rotate(-0.18);
+    canvas.drawCircle(
+      Offset(0, -size.height * 0.22),
+      size.width * 0.055,
+      bluePaint,
+    );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(0, 12 * s), width: 19 * s, height: 62 * s),
-        Radius.circular(9.5 * s),
+        Rect.fromCenter(
+          center: Offset(0, size.height * 0.06),
+          width: size.width * 0.11,
+          height: size.height * 0.34,
+        ),
+        const Radius.circular(8),
       ),
       bluePaint,
     );
     canvas.restore();
 
-    // 右の赤い「!」
     canvas.save();
-    canvas.translate(cx + 20 * s, cy);
-    canvas.rotate(10 * math.pi / 180);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(0, -12 * s), width: 19 * s, height: 62 * s),
-        Radius.circular(9.5 * s),
-      ),
+    canvas.translate(cx + size.width * 0.14, cy);
+    canvas.rotate(0.18);
+    final path = Path()
+      ..moveTo(-size.width * 0.075, -size.height * 0.28)
+      ..lineTo(size.width * 0.075, -size.height * 0.28)
+      ..lineTo(size.width * 0.045, size.height * 0.08)
+      ..lineTo(-size.width * 0.045, size.height * 0.08)
+      ..close();
+    canvas.drawPath(path, redPaint);
+    canvas.drawCircle(
+      Offset(0, size.height * 0.22),
+      size.width * 0.055,
       redPaint,
     );
-    canvas.drawCircle(Offset(0, 34 * s), 9.5 * s, redPaint);
     canvas.restore();
 
-    if (withAccentLines) {
-      final lineRed = Paint()
-        ..color = AppColors.crimsonRed
-        ..strokeWidth = 3.2 * s
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(Offset(18 * s, 32 * s), Offset(8 * s, 24 * s), lineRed);
-      canvas.drawLine(Offset(26 * s, 22 * s), Offset(20 * s, 12 * s), lineRed);
-
+    if (showConfetti) {
       final lineBlue = Paint()
-        ..color = AppColors.royalBlue
-        ..strokeWidth = 3.2 * s
+        ..color = AppColors.primaryBlue
+        ..strokeWidth = 3
         ..strokeCap = StrokeCap.round;
-      canvas.drawLine(Offset(114 * s, 22 * s), Offset(120 * s, 12 * s), lineBlue);
-      canvas.drawLine(Offset(122 * s, 32 * s), Offset(132 * s, 24 * s), lineBlue);
-    }
-
-    if (withConfetti) {
-      final confettiBlue = Paint()
-        ..color = AppColors.royalBlue
-        ..strokeWidth = 4.0 * s
-        ..strokeCap = StrokeCap.round;
-      final confettiRed = Paint()
-        ..color = AppColors.crimsonRed
-        ..strokeWidth = 4.0 * s
+      final lineRed = Paint()
+        ..color = AppColors.accentRed
+        ..strokeWidth = 3
         ..strokeCap = StrokeCap.round;
 
-      canvas.drawLine(Offset(32 * s, 28 * s), Offset(22 * s, 14 * s), confettiRed);
-      canvas.drawLine(Offset(54 * s, 18 * s), Offset(50 * s, 6 * s), confettiBlue);
-      canvas.drawLine(Offset(86 * s, 18 * s), Offset(92 * s, 6 * s), confettiRed);
-      canvas.drawLine(Offset(112 * s, 32 * s), Offset(124 * s, 22 * s), confettiBlue);
-      canvas.drawLine(Offset(22 * s, 64 * s), Offset(8 * s, 60 * s), confettiBlue);
-      canvas.drawLine(Offset(118 * s, 72 * s), Offset(132 * s, 76 * s), confettiRed);
+      canvas.drawLine(
+        Offset(cx - size.width * 0.36, cy - size.height * 0.25),
+        Offset(cx - size.width * 0.26, cy - size.height * 0.18),
+        lineRed,
+      );
+      canvas.drawLine(
+        Offset(cx + size.width * 0.36, cy - size.height * 0.25),
+        Offset(cx + size.width * 0.26, cy - size.height * 0.18),
+        lineBlue,
+      );
+      canvas.drawLine(
+        Offset(cx - size.width * 0.38, cy + size.height * 0.12),
+        Offset(cx - size.width * 0.28, cy + size.height * 0.08),
+        lineBlue,
+      );
+      canvas.drawLine(
+        Offset(cx + size.width * 0.38, cy + size.height * 0.12),
+        Offset(cx + size.width * 0.28, cy + size.height * 0.08),
+        lineRed,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _LogoPainter oldDelegate) => false;
-}
-
-class SmallRedAccentPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = AppColors.crimsonRed
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(14, 14), const Offset(2, 8), p);
-    canvas.drawLine(const Offset(20, 8), const Offset(14, 0), p);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _LogoPainter oldDelegate) =>
+      oldDelegate.showConfetti != showConfetti;
 }
 
 class PrimaryPillButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
-  final Color color;
+  final Color backgroundColor;
   final double width;
-  final double height;
 
   const PrimaryPillButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.color = AppColors.royalBlue,
-    this.width = 160,
-    this.height = 42,
+    this.backgroundColor = AppColors.primaryBlue,
+    this.width = 200,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
-      height: height,
+      height: 44,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: color,
+          backgroundColor: backgroundColor,
           foregroundColor: Colors.white,
           elevation: 0,
-          shape: const StadiumBorder(),
-          textStyle: const TextStyle(
-            fontSize: 13,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
+      ),
+    );
+  }
+}
+
+class QuadrantMapCard extends StatelessWidget {
+  final IdeaPosition? position;
+  final String pointLabel;
+
+  const QuadrantMapCard({
+    super.key,
+    this.position,
+    this.pointLabel = 'あなた',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.softBlueBg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'ひらめき深さ',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Text(
+                '現実的',
+                style: TextStyle(fontSize: 10, color: AppColors.textDark),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: AspectRatio(
+                  aspectRatio: 1.45,
+                  child: CustomPaint(
+                    painter: _QuadrantAxisPainter(
+                      position: position,
+                      label: pointLabel,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Text(
+                '抽象的',
+                style: TextStyle(fontSize: 10, color: AppColors.textDark),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'ひらめき浅さ',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuadrantAxisPainter extends CustomPainter {
+  final IdeaPosition? position;
+  final String label;
+
+  _QuadrantAxisPainter({this.position, required this.label});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.textDark
+      ..strokeWidth = 1.2;
+
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+
+    canvas.drawLine(Offset(cx, 0), Offset(cx, size.height), paint);
+    canvas.drawLine(Offset(0, cy), Offset(size.width, cy), paint);
+
+    if (position != null) {
+      final px = cx + position!.x.clamp(-1.0, 1.0) * (size.width / 2 - 14);
+      final py = cy - position!.y.clamp(-1.0, 1.0) * (size.height / 2 - 14);
+      final dot = Offset(px, py);
+
+      canvas.drawCircle(dot, 5.5, Paint()..color = AppColors.primaryBlue);
+
+      final tp = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 10,
             fontWeight: FontWeight.bold,
           ),
         ),
-        child: Text(label),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      tp.paint(canvas, Offset(dot.dx - tp.width / 2, dot.dy + 7));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _QuadrantAxisPainter oldDelegate) =>
+      oldDelegate.position != position || oldDelegate.label != label;
+}
+
+class CornerDecoratedScaffold extends StatelessWidget {
+  final Widget child;
+
+  const CornerDecoratedScaffold({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          Positioned(
+            top: -45,
+            left: -45,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryBlue,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -45,
+            left: -45,
+            child: Container(
+              width: 130,
+              height: 130,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryBlue,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -40,
+            right: -45,
+            child: Container(
+              width: 145,
+              height: 145,
+              decoration: const BoxDecoration(
+                color: AppColors.accentRed,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          SafeArea(child: child),
+        ],
       ),
     );
   }
