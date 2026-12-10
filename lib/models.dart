@@ -81,6 +81,7 @@ class PostItem {
   int commentCount;
   bool isExclaimed;
   bool isCollected;
+  final bool isMine;
   final List comments;
 
   PostItem({
@@ -96,6 +97,7 @@ class PostItem {
     required this.commentCount,
     this.isExclaimed = false,
     this.isCollected = false,
+    this.isMine = false,
     List? comments,
   }) : comments = comments ??
             [
@@ -198,6 +200,7 @@ class AppStore extends ChangeNotifier {
         commentCount: 0,
         isExclaimed: true,
         isCollected: true,
+        isMine: true,
         comments: [],
       ),
     );

@@ -128,6 +128,8 @@ class MyPageScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
+       final myPosts =
+        store.posts.cast<PostItem>().where((p) => p.isMine).toList();
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
@@ -162,11 +164,8 @@ class MyPageScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: () => _showMapPopup(context),
-                        child: QuadrantMapCard(
-                          position: store.diagnosis.position,
-                        ),
+                      QuadrantMapCard(
+                        position: store.diagnosis.position,
                       ),
                     ],
                   ),
@@ -176,18 +175,17 @@ class MyPageScreen extends StatelessWidget {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 sliver: SliverList.builder(
-                  itemCount: store.posts.length,
+                  itemCount: myPosts.length,
                   itemBuilder: (context, index) {
-                    final post = store.posts[index] as PostItem;
-                      return InkWell(
-                        onTap: () => Navigator.push(
-                          context,
-                           MaterialPageRoute(
-                            builder: (_) => MyPostDetailScreen(store: store, post: post),
-                            ),
-                           ),
-                  child: Container(
-                      // ここから下は元のまま(
+                    final post = myPosts[index];
+                    return InkWell(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              MyPostDetailScreen(store: store, post: post),
+                        ),
+                      ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: const BoxDecoration(
@@ -236,8 +234,7 @@ class MyPageScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                  ),
-                  );
+                    );
                   },
                 ),
               ),
