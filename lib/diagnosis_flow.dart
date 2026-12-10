@@ -41,18 +41,18 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   DiagnosisOutcome? _outcome;
   bool _isEvaluating = false;
 
-  // Q1 10色（上段5色・下段5色）
+  // Q1 10色（上段5色・下段5色・濃いめ）
   static const List<Color> _paletteColors = [
-    Color(0xFFF7D4D4), // 淡い赤
-    Color(0xFFD6E4FA), // 淡い青
-    Color(0xFFFCE8B2), // 淡い黄
-    Color(0xFFD2F0DC), // 淡い緑
-    Color(0xFFE7DDF8), // 淡い紫
-    Color(0xFFFCE0BE), // 淡いオレンジ
-    Color(0xFFF8C6DF), // 淡いピンク
-    Color(0xFFD2F2FA), // 淡い水色
+    Color(0xFFE5484D), // 赤
+    Color(0xFF2563EB), // 青
+    Color(0xFFEAB308), // 黄
+    Color(0xFF16A34A), // 緑
+    Color(0xFF7C3AED), // 紫
+    Color(0xFFEA580C), // オレンジ
+    Color(0xFFDB2777), // ピンク
+    Color(0xFF0891B2), // 水色
     Color(0xFFFFFFFF), // 白
-    Color(0xFFD2D5DA), // グレー
+    Color(0xFF475569), // グレー
   ];
 
   // Q2 6感情（2列×3行）
@@ -141,7 +141,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                 totalSteps: 7,
                 onBack: _goBack,
               ),
-              Expanded(
+            Expanded(
               child: _buildBody(),
             ),
           ],
@@ -161,6 +161,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           selectedIndex: _q1ColorIndex,
           paletteColors: _paletteColors,
           onSelect: (idx) => setState(() => _q1ColorIndex = idx),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 2),
         );
       case 2:
@@ -168,6 +169,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           options: _q2Options,
           selectedValue: _q2Emotion,
           onSelect: (val) => setState(() => _q2Emotion = val),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 3),
         );
       case 3:
@@ -177,6 +179,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           options: _frequencyOptions,
           selectedValue: _q3Frequency,
           onSelect: (val) => setState(() => _q3Frequency = val),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 4),
         );
       case 4:
@@ -186,23 +189,27 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           options: _q4Options,
           selectedValue: _q4Focus,
           onSelect: (val) => setState(() => _q4Focus = val),
+          onBack: _goBack,
           onNext: () => setState(() => _step = 5),
         );
       case 5:
         return _Q5FreeTextView(
           controller: _q5Controller,
+          onBack: _goBack,
           onNext: () => setState(() => _step = 6),
         );
       case 6:
         return _Q6ShapeView(
           controller: _q6Controller,
           fillColor: Colors.transparent,
+          onBack: _goBack,
           onNext: () => setState(() => _step = 7),
         );
       case 7:
         return _Q7ReasonView(
           controller: _q7Controller,
           isEvaluating: _isEvaluating,
+          onBack: _goBack,
           onSubmit: _submitDiagnosis,
         );
       case 8:
@@ -421,6 +428,8 @@ class _QuestionScaffold extends StatelessWidget {
   final String questionText;
   final Widget content;
   final VoidCallback onNext;
+  final VoidCallback? onBack;
+  final bool showBackButton;
   final bool canProceed;
   final String buttonText;
   final Color buttonColor;
@@ -430,6 +439,8 @@ class _QuestionScaffold extends StatelessWidget {
     required this.questionText,
     required this.content,
     required this.onNext,
+    this.onBack,
+    this.showBackButton = true,
     this.canProceed = true,
     this.buttonText = 'つぎへ',
     this.buttonColor = const Color(0xFF1D4ED8),
@@ -468,7 +479,7 @@ class _QuestionScaffold extends StatelessWidget {
               height: 1.5,
             ),
           ),
-                    Expanded(
+          Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 // 回答欄の拡大率（文字も枠もまとめて変わる）
@@ -487,28 +498,57 @@ class _QuestionScaffold extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: buttonText == '診断結果を見る' ? 116 : 86,
-            height: 32,
-            child: ElevatedButton(
-              onPressed: canProceed ? onNext : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: buttonColor,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: buttonColor.withOpacity(0.45),
-                disabledForegroundColor: Colors.white70,
-                elevation: 0,
-                padding: EdgeInsets.zero,
-                shape: const StadiumBorder(),
-              ),
-              child: Text(
-                buttonText,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (showBackButton && onBack != null)
+                SizedBox(
+                  width: 86,
+                  height: 32,
+                  child: ElevatedButton(
+                    onPressed: onBack,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE8EEF8),
+                      foregroundColor: const Color(0xFF1D4ED8),
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: const Text(
+                      'もどる',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const SizedBox.shrink(),
+              SizedBox(
+                width: buttonText == '診断結果を見る' ? 116 : 86,
+                height: 32,
+                child: ElevatedButton(
+                  onPressed: canProceed ? onNext : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: buttonColor,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: buttonColor.withOpacity(0.45),
+                    disabledForegroundColor: Colors.white70,
+                    elevation: 0,
+                    padding: EdgeInsets.zero,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(
+                    buttonText,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
           const SizedBox(height: 14),
         ],
@@ -522,12 +562,14 @@ class _Q1ColorView extends StatelessWidget {
   final int? selectedIndex;
   final List<Color> paletteColors;
   final ValueChanged<int> onSelect;
+  final VoidCallback onBack;
   final VoidCallback onNext;
 
   const _Q1ColorView({
     required this.selectedIndex,
     required this.paletteColors,
     required this.onSelect,
+    required this.onBack,
     required this.onNext,
   });
 
@@ -540,6 +582,7 @@ class _Q1ColorView extends StatelessWidget {
       badgeText: 'Q1',
       questionText: '「!」に色を塗るとしたら\n何色？',
       canProceed: selectedIndex != null,
+      onBack: onBack,
       onNext: onNext,
       content: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -587,7 +630,7 @@ class _Q1ColorView extends StatelessWidget {
   }
 }
 
-/// Q1・Q6 共用の輪郭「!」シェイプ
+/// Q1・Q6 共用の輪郭「!」シェイプ（細めの黒枠）
 class _OutlinedExclamationShape extends StatelessWidget {
   final Color fillColor;
   final double width;
@@ -623,9 +666,9 @@ class _OutlinedExclamationPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final strokePaint = Paint()
-      ..color = const Color(0xFF0F172A)
+      ..color = const Color(0xFF1E293B)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
+      ..strokeWidth = 1.6
       ..strokeJoin = StrokeJoin.round;
 
     final stemRect = RRect.fromRectAndRadius(
@@ -660,12 +703,14 @@ class _Q2EmotionGridView extends StatelessWidget {
   final List<String> options;
   final String? selectedValue;
   final ValueChanged<String> onSelect;
+  final VoidCallback onBack;
   final VoidCallback onNext;
 
   const _Q2EmotionGridView({
     required this.options,
     required this.selectedValue,
     required this.onSelect,
+    required this.onBack,
     required this.onNext,
   });
 
@@ -675,6 +720,7 @@ class _Q2EmotionGridView extends StatelessWidget {
       badgeText: 'Q2',
       questionText: '「!」をみたときに\n真っ先に思い浮かぶ感情は？',
       canProceed: selectedValue != null,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -731,6 +777,7 @@ class _SingleColumnChoiceView extends StatelessWidget {
   final List<String> options;
   final String? selectedValue;
   final ValueChanged<String> onSelect;
+  final VoidCallback onBack;
   final VoidCallback onNext;
 
   const _SingleColumnChoiceView({
@@ -739,6 +786,7 @@ class _SingleColumnChoiceView extends StatelessWidget {
     required this.options,
     required this.selectedValue,
     required this.onSelect,
+    required this.onBack,
     required this.onNext,
   });
 
@@ -748,6 +796,7 @@ class _SingleColumnChoiceView extends StatelessWidget {
       badgeText: badgeText,
       questionText: questionText,
       canProceed: selectedValue != null,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -797,10 +846,12 @@ class _SingleColumnChoiceView extends StatelessWidget {
 /// Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」＋中央イラスト＋自由記述
 class _Q5FreeTextView extends StatelessWidget {
   final TextEditingController controller;
+  final VoidCallback onBack;
   final VoidCallback onNext;
 
   const _Q5FreeTextView({
     required this.controller,
+    required this.onBack,
     required this.onNext,
   });
 
@@ -810,6 +861,7 @@ class _Q5FreeTextView extends StatelessWidget {
       badgeText: 'Q5',
       questionText: '夜中に「！」の下の点が抜け出した。\nどこへ行った？',
       canProceed: true,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -863,11 +915,13 @@ class _Q5FreeTextView extends StatelessWidget {
 class _Q6ShapeView extends StatelessWidget {
   final TextEditingController controller;
   final Color fillColor;
+  final VoidCallback onBack;
   final VoidCallback onNext;
 
   const _Q6ShapeView({
     required this.controller,
     required this.fillColor,
+    required this.onBack,
     required this.onNext,
   });
 
@@ -877,6 +931,7 @@ class _Q6ShapeView extends StatelessWidget {
       badgeText: 'Q6',
       questionText: '「!」この形、何に見える？',
       canProceed: true,
+      onBack: onBack,
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
@@ -929,11 +984,13 @@ class _Q6ShapeView extends StatelessWidget {
 class _Q7ReasonView extends StatelessWidget {
   final TextEditingController controller;
   final bool isEvaluating;
+  final VoidCallback onBack;
   final VoidCallback onSubmit;
 
   const _Q7ReasonView({
     required this.controller,
     required this.isEvaluating,
+    required this.onBack,
     required this.onSubmit,
   });
 
@@ -945,6 +1002,7 @@ class _Q7ReasonView extends StatelessWidget {
       canProceed: !isEvaluating,
       buttonText: isEvaluating ? '分析中...' : '診断結果を見る',
       buttonColor: const Color(0xFFD9232E),
+      onBack: onBack,
       onNext: onSubmit,
       content: Center(
         child: SingleChildScrollView(
@@ -984,7 +1042,7 @@ class _Q7ReasonView extends StatelessWidget {
   }
 }
 
-/// 診断結果画面（上部の赤・青「i!」バースト、2軸マップ、ニックネームカード）
+/// 診断結果画面（blue_i.png と red_exclamation.png の装飾、2軸マップ、ニックネームカード）
 class _DiagnosisResultView extends StatelessWidget {
   final DiagnosisOutcome outcome;
   final TextEditingController nicknameController;
@@ -1004,10 +1062,10 @@ class _DiagnosisResultView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - 56).clamp(0.0, double.infinity),
+              minHeight: (constraints.maxHeight - 40).clamp(0.0, double.infinity),
             ),
             child: SizedBox(
               width: double.infinity,
@@ -1016,27 +1074,7 @@ class _DiagnosisResultView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const _ResultHeaderBurst(),
-                  const SizedBox(height: 6),
-                  const Text(
-                    '診断結果',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1E293B),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'あなたのiタイプは...',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1E293B),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   Container(
                     width: 260,
                     height: 232,
@@ -1252,84 +1290,141 @@ class _DiagnosisResultView extends StatelessWidget {
   }
 }
 
+/// blue_i.png と red_exclamation.png を診断結果タイトル周りに配置するヘッダー
 class _ResultHeaderBurst extends StatelessWidget {
   const _ResultHeaderBurst();
+
+  Widget _buildMark({
+    required String assetPath,
+    required double width,
+    required double height,
+    required double angle,
+  }) {
+    return Transform.rotate(
+      angle: angle,
+      child: Image.asset(
+        assetPath,
+        width: width,
+        height: height,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => SizedBox(width: width, height: height),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 240,
-      height: 54,
+      width: 290,
+      height: 156,
       child: Stack(
+        clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           Positioned(
-            left: 24,
-            top: 14,
-            child: Transform.rotate(
-              angle: -0.5,
-              child: Container(
-                width: 4,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1D4ED8),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+            left: 16,
+            top: 22,
+            child: _buildMark(
+              assetPath: 'assets/images/blue_i.png',
+              width: 28,
+              height: 40,
+              angle: -0.18,
             ),
           ),
           Positioned(
-            left: 56,
+            left: 76,
             top: 4,
-            child: Transform.rotate(
-              angle: -0.3,
-              child: Container(
-                width: 4,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD9232E),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+            child: _buildMark(
+              assetPath: 'assets/images/red_exclamation.png',
+              width: 18,
+              height: 28,
+              angle: -0.35,
             ),
           ),
           Positioned(
-            right: 58,
+            right: 88,
             top: 4,
-            child: Transform.rotate(
-              angle: 0.3,
-              child: Container(
-                width: 4,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1D4ED8),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+            child: _buildMark(
+              assetPath: 'assets/images/blue_i.png',
+              width: 18,
+              height: 26,
+              angle: 0.25,
             ),
           ),
           Positioned(
-            right: 26,
-            top: 12,
-            child: Transform.rotate(
-              angle: 0.5,
-              child: Container(
-                width: 4,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD9232E),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+            right: 46,
+            top: 8,
+            child: _buildMark(
+              assetPath: 'assets/images/red_exclamation.png',
+              width: 34,
+              height: 48,
+              angle: 0.34,
             ),
           ),
-          const Text(
-            'i!',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFFD9232E),
+          Positioned(
+            right: 16,
+            top: 52,
+            child: _buildMark(
+              assetPath: 'assets/images/blue_i.png',
+              width: 22,
+              height: 32,
+              angle: 0.28,
             ),
+          ),
+          Positioned(
+            left: 4,
+            bottom: 18,
+            child: _buildMark(
+              assetPath: 'assets/images/red_exclamation.png',
+              width: 34,
+              height: 48,
+              angle: -0.45,
+            ),
+          ),
+          Positioned(
+            left: 72,
+            bottom: 4,
+            child: _buildMark(
+              assetPath: 'assets/images/red_exclamation.png',
+              width: 18,
+              height: 28,
+              angle: 0.22,
+            ),
+          ),
+          Positioned(
+            right: 54,
+            bottom: 4,
+            child: _buildMark(
+              assetPath: 'assets/images/blue_i.png',
+              width: 20,
+              height: 30,
+              angle: -0.16,
+            ),
+          ),
+          const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(height: 10),
+              Text(
+                '診断結果',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+              SizedBox(height: 6),
+              Text(
+                'あなたのiタイプは...',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+            ],
           ),
         ],
       ),
