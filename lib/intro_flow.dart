@@ -13,72 +13,136 @@ class SplashScreen extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onFinished,
-      child: Stack(
-        children: [
-          Positioned(
-            top: -20,
-            left: -55,
-            child: Container(
-              width: 145,
-              height: 175,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryBlue,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -35,
-            left: -20,
-            child: Container(
-              width: 115,
-              height: 115,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryBlue,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -25,
-            right: -35,
-            child: Container(
-              width: 135,
-              height: 145,
-              decoration: const BoxDecoration(
-                color: AppColors.accentRed,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/images/applogo.png',
-                  width: 120,
-                  height: 110,
-                  fit: BoxFit.contain,
+      child: ColoredBox(
+        color: Colors.white,
+        child: Stack(
+          children: [
+            // 左上の青い楕円
+            Positioned(
+              top: -35,
+              left: -65,
+              child: Container(
+                width: 165,
+                height: 205,
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryBlue,
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(height: 32),
-                const Text(
-                  '自分の「i」と、\n新発見「!」に出会う。',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textDark,
-                    height: 1.5,
+              ),
+            ),
+            // 左下の青い円
+            Positioned(
+              bottom: -45,
+              left: -30,
+              child: Container(
+                width: 130,
+                height: 130,
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryBlue,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            // 右下の赤い円
+            Positioned(
+              bottom: -40,
+              right: -55,
+              child: Container(
+                width: 165,
+                height: 175,
+                decoration: const BoxDecoration(
+                  color: AppColors.accentRed,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            // 中央のロゴ＋キャッチコピー＋赤い2本線アクセント
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/applogo.png',
+                    width: 155,
+                    height: 145,
+                    fit: BoxFit.contain,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 36),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // 「自分の」の左上にある赤い2本線
+                      Positioned(
+                        top: -22,
+                        left: 4,
+                        child: CustomPaint(
+                          size: const Size(34, 24),
+                          painter: _SplashRedLinesPainter(),
+                        ),
+                      ),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(left: 52),
+                            child: Text(
+                              '自分の「i」と、',
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textDark,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            '新発見「!」に出会う。',
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textDark,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _SplashRedLinesPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.accentRed
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+
+    // 左側の少し寝かせた赤線
+    canvas.drawLine(
+      const Offset(2, 14),
+      const Offset(18, 22),
+      paint,
+    );
+    // 右側の少し立てた赤線
+    canvas.drawLine(
+      const Offset(22, 4),
+      const Offset(32, 18),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class OnboardingScreen extends StatefulWidget {

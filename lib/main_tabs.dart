@@ -126,9 +126,9 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      '「！」この形\n何に見える？',
+                      '　この形\n何に見える？',
                       style: TextStyle(
-                        fontSize: 19,
+                        fontSize: 21,
                         fontWeight: FontWeight.bold,
                         height: 1.4,
                       ),
@@ -143,12 +143,12 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
               ),
               Image.asset(
                 'assets/images/red_exclamation.png',
-                height: 82,
+                height: 120,
                 errorBuilder: (_, __, ___) => const Text(
                   '!',
                   style: TextStyle(
                     color: AppColors.accentRed,
-                    fontSize: 78,
+                    fontSize: 100,
                     fontWeight: FontWeight.w900,
                   ),
                 ),

@@ -37,7 +37,7 @@ class DiagnosisState {
     this.q5Choice = 'よくつける',
     this.q6Text = 'お花に見えた！',
     this.q7Text = '丸い花びらと茎みたいだから！',
-    this.nickname = 'かりん',
+    this.nickname = 'あなた',
     this.position = const IdeaPosition(x: -0.45, y: 0.35),
   });
 }
@@ -127,7 +127,7 @@ class AppStore extends ChangeNotifier {
   final List posts = [
     PostItem(
       id: '1',
-      authorName: 'かりん',
+      authorName: 'あなた',
       promptTitle: 'この形何に見える？',
       discoveryText: 'お花に見えた！',
       focusX: 0.65,

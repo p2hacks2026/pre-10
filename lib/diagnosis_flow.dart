@@ -36,7 +36,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   final TextEditingController _q6Controller = TextEditingController();
   final TextEditingController _q7Controller = TextEditingController();
   final TextEditingController _nicknameController =
-      TextEditingController(text: 'かりん');
+      TextEditingController(text: 'あなた');
 
   DiagnosisOutcome? _outcome;
   bool _isEvaluating = false;
@@ -224,7 +224,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       case 9:
       default:
         final nickname = _nicknameController.text.trim().isEmpty
-            ? 'かりん'
+            ? 'あなた'
             : _nicknameController.text.trim();
         return _FirstPostPreviewView(
           nickname: nickname,
@@ -351,9 +351,9 @@ class _BurstExclamationMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/images/applogo.png',
-      width: 120,
-      height: 110,
+      'assets/images/logo.png',
+      width: 150,
+      height: 140,
       fit: BoxFit.contain,
     );
   }
@@ -532,8 +532,8 @@ class _Q1ColorView extends StatelessWidget {
           const SizedBox(height: 0),
           _OutlinedExclamationShape(
             fillColor: fillColor,
-            width: 80,
-            height: 130,
+            width: 100,
+            height: 150,
           ),
           const SizedBox(height: 56),
           SizedBox(
@@ -624,7 +624,7 @@ class _OutlinedExclamationPainter extends CustomPainter {
     );
 
     final dotCenter = Offset(size.width * 0.50, size.height * 0.84);
-    const dotRadius = 11.0;
+    const dotRadius = 14.0;
 
     if (fillColor != Colors.transparent) {
       canvas.drawRRect(stemRect, fillPaint);
@@ -779,7 +779,7 @@ class _SingleColumnChoiceView extends StatelessWidget {
   }
 }
 
-/// Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」の自由記述
+/// Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」＋中央イラスト＋自由記述
 class _Q5FreeTextView extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onNext;
@@ -798,35 +798,45 @@ class _Q5FreeTextView extends StatelessWidget {
       onNext: onNext,
       content: Center(
         child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: SizedBox(
-              width: 232,
-              height: 156,
-              child: TextField(
-                controller: controller,
-                maxLines: 6,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF1E293B),
-                  height: 1.5,
-                ),
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.all(14),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 6),
+              Image.asset(
+                'assets/images/q5.png',
+                height: 180,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox(height: 132),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: 232,
+                height: 138,
+                child: TextField(
+                  controller: controller,
+                  maxLines: 5,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF1E293B),
+                    height: 1.5,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF1D4ED8),
-                      width: 1.6,
+                  decoration: InputDecoration(
+                    contentPadding: const EdgeInsets.all(14),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF1D4ED8),
+                        width: 1.6,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -1070,7 +1080,7 @@ class _DiagnosisResultView extends StatelessWidget {
                                             valueListenable: nicknameController,
                                             builder: (context, value, _) {
                                               final label = value.text.trim().isEmpty
-                                                  ? 'かりん'
+                                                  ? 'あなた'
                                                   : value.text.trim();
                                               return Stack(
                                                 clipBehavior: Clip.none,
