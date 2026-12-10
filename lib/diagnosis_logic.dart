@@ -59,7 +59,7 @@ class DiagnosisOutcome {
   });
 }
 
-/// Q1〜Q5のルール計算と、Q6〜Q7のAI補正をまとめるエンジン
+/// Q1〜Q5のルール計算と、Q5〜Q7のAI補正をまとめるエンジン
 class DiagnosisLogic {
   /// AIが1回で動かせる座標補正の最大幅（極端な飛びすぎを防止）
   static const double maxAiDelta = 0.30;
@@ -68,8 +68,8 @@ class DiagnosisLogic {
   static ({double x, double y}) calculateBaseCoordinates(
     DiagnosisAnswers answers,
   ) {
-    double rawX = 0.0; // 例: 横軸（チームで軸の意味に合わせて調整）
-    double rawY = 0.0; // 例: 縦軸（チームで軸の意味に合わせて調整）
+    double rawX = 0.0;
+    double rawY = 0.0;
 
     // Q2: 真っ先に浮かぶ感情
     switch (answers.q2Emotion) {
@@ -114,8 +114,15 @@ class DiagnosisLogic {
         break;
     }
 
-    // Q5: 頻度（設問が変わったらここも調整）
-    rawY += _frequencyWeight(answers.q5Frequency) * 0.25;
+    // Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」（自由記述）
+    // 記述量・広がり感で軽く補正（メインの解釈は aiAnalyzer 側で行う想定）
+    final q5Text = (answers.q5Frequency ?? '').trim();
+    if (q5Text.isNotEmpty) {
+      rawY += 0.10;
+      if (q5Text.runes.length >= 12) {
+        rawX += 0.12;
+      }
+    }
 
     // Q1: 色（10色想定：行・列で微調整）
     if (answers.q1ColorIndex != null) {
@@ -131,7 +138,7 @@ class DiagnosisLogic {
     );
   }
 
-  /// Q1〜Q5のベース座標 + Q6/Q7のAI補正を統合して最終結果を返す
+  /// Q1〜Q5のベース座標 + Q5/Q6/Q7のAI補正を統合して最終結果を返す
   static Future<DiagnosisOutcome> resolve({
     required DiagnosisAnswers answers,
     Future<AiDiagnosisAdjustment?> Function(
@@ -141,7 +148,9 @@ class DiagnosisLogic {
     )? aiAnalyzer,
   }) async {
     final base = calculateBaseCoordinates(answers);
-    final hasFreeText = answers.q6WhatItLooksLike.trim().isNotEmpty ||
+    final hasQ5Text = (answers.q5Frequency ?? '').trim().isNotEmpty;
+    final hasFreeText = hasQ5Text ||
+        answers.q6WhatItLooksLike.trim().isNotEmpty ||
         answers.q7WhyItLooksLikeThat.trim().isNotEmpty;
 
     if (aiAnalyzer != null && hasFreeText) {
@@ -211,13 +220,18 @@ class DiagnosisLogic {
   }
 
   static String _defaultComment(DiagnosisAnswers answers) {
+    final q5 = (answers.q5Frequency ?? '').trim();
     final q6 = answers.q6WhatItLooksLike.trim();
     final q7 = answers.q7WhyItLooksLikeThat.trim();
+
     if (q6.isNotEmpty && q7.isNotEmpty) {
       return '「$q6」と感じた理由（$q7）から、あなたならではの着眼点がうかがえます。';
     }
     if (q6.isNotEmpty) {
       return '「$q6」と捉えた視点から、独自の「！」の受け止め方が見えてきました。';
+    }
+    if (q5.isNotEmpty) {
+      return '抜けた点の行方を「$q5」と描いた発想から、自由なイメージの広がりが感じられます。';
     }
     return '質問への回答から、あなたの発想の方向性を整理しました。';
   }

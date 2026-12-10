@@ -31,8 +31,8 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   String? _q2Emotion;
   String? _q3Frequency;
   String? _q4Focus;
-  String? _q5Frequency;
 
+  final TextEditingController _q5Controller = TextEditingController();
   final TextEditingController _q6Controller = TextEditingController();
   final TextEditingController _q7Controller = TextEditingController();
   final TextEditingController _nicknameController =
@@ -65,7 +65,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     '焦り',
   ];
 
-  // Q3・Q5 頻度4択
+  // Q3 頻度4択
   static const List<String> _frequencyOptions = [
     'よくつける',
     'ときどきつける',
@@ -83,6 +83,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
 
   @override
   void dispose() {
+    _q5Controller.dispose();
     _q6Controller.dispose();
     _q7Controller.dispose();
     _nicknameController.dispose();
@@ -95,7 +96,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       q2Emotion: _q2Emotion,
       q3Frequency: _q3Frequency,
       q4Focus: _q4Focus,
-      q5Frequency: _q5Frequency,
+      q5Frequency: _q5Controller.text,
       q6WhatItLooksLike: _q6Controller.text,
       q7WhyItLooksLikeThat: _q7Controller.text,
     );
@@ -150,9 +151,6 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   }
 
   Widget _buildBody() {
-    final selectedFillColor =
-        _q1ColorIndex != null ? _paletteColors[_q1ColorIndex!] : Colors.transparent;
-
     switch (_step) {
       case 0:
         return _StartView(
@@ -191,18 +189,14 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           onNext: () => setState(() => _step = 5),
         );
       case 5:
-        return _SingleColumnChoiceView(
-          badgeText: 'Q5',
-          questionText: '「!」をSNSの投稿や\nメッセージの語尾によくつける？',
-          options: _frequencyOptions,
-          selectedValue: _q5Frequency,
-          onSelect: (val) => setState(() => _q5Frequency = val),
+        return _Q5FreeTextView(
+          controller: _q5Controller,
           onNext: () => setState(() => _step = 6),
         );
       case 6:
         return _Q6ShapeView(
           controller: _q6Controller,
-          fillColor: Colors.transparent, // Q1の色を使う場合は selectedFillColor に変更
+          fillColor: Colors.transparent,
           onNext: () => setState(() => _step = 7),
         );
       case 7:
@@ -508,7 +502,7 @@ class _QuestionScaffold extends StatelessWidget {
   }
 }
 
-/// Q1: 上の文字と下の10色パレットの間で「!」が等間隔になるように配置
+/// Q1: 上の文字と下の10色パレットの間で「!」を配置
 class _Q1ColorView extends StatelessWidget {
   final int? selectedIndex;
   final List<Color> paletteColors;
@@ -715,7 +709,7 @@ class _Q2EmotionGridView extends StatelessWidget {
   }
 }
 
-/// Q3・Q4・Q5: 縦並び4つのピルボタン
+/// Q3・Q4: 縦並び4つのピルボタン
 class _SingleColumnChoiceView extends StatelessWidget {
   final String badgeText;
   final String questionText;
@@ -778,6 +772,61 @@ class _SingleColumnChoiceView extends StatelessWidget {
                 ),
               );
             }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」の自由記述
+class _Q5FreeTextView extends StatelessWidget {
+  final TextEditingController controller;
+  final VoidCallback onNext;
+
+  const _Q5FreeTextView({
+    required this.controller,
+    required this.onNext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _QuestionScaffold(
+      badgeText: 'Q5',
+      questionText: '夜中に「！」の下の点が抜け出した。\nどこへ行った？',
+      canProceed: true,
+      onNext: onNext,
+      content: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SizedBox(
+              width: 232,
+              height: 156,
+              child: TextField(
+                controller: controller,
+                maxLines: 6,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF1E293B),
+                  height: 1.5,
+                ),
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.all(14),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF1D4ED8),
+                      width: 1.6,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

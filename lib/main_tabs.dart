@@ -409,13 +409,6 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
                 size: 52,
                 onTap: () => _completeSwipe(liked: false),
               ),
-              _ActionCircleButton(
-                icon: Icons.chat_bubble_outline_rounded,
-                color: AppColors.primaryBlue,
-                bgColor: AppColors.softBlueBg,
-                size: 46,
-                onTap: () => _openDetail(currentPost),
-              ),
               GestureDetector(
                 onTap: () => _completeSwipe(liked: true),
                 child: Container(
