@@ -176,6 +176,8 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         return _SingleColumnChoiceView(
           badgeText: 'Q3',
           questionText: '「!」をSNSの投稿や\nメッセージの語尾によくつける？',
+          illustrationAsset: 'assets/images/q3.png',
+          illustrationHeight: 200,
           options: _frequencyOptions,
           selectedValue: _q3Frequency,
           onSelect: (val) => setState(() => _q3Frequency = val),
@@ -186,6 +188,8 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         return _SingleColumnChoiceView(
           badgeText: 'Q4',
           questionText: '誰かの作品に「!」と衝撃を\n受けたとき、一番気になるのは？',
+          illustrationAsset: 'assets/images/q4.png',
+          illustrationHeight: 200,
           options: _q4Options,
           selectedValue: _q4Focus,
           onSelect: (val) => setState(() => _q4Focus = val),
@@ -426,6 +430,8 @@ class _StepProgressBar extends StatelessWidget {
 class _QuestionScaffold extends StatelessWidget {
   final String badgeText;
   final String questionText;
+  final String? illustrationAsset;
+  final double illustrationHeight;
   final Widget content;
   final VoidCallback onNext;
   final VoidCallback? onBack;
@@ -437,6 +443,8 @@ class _QuestionScaffold extends StatelessWidget {
   const _QuestionScaffold({
     required this.badgeText,
     required this.questionText,
+    this.illustrationAsset,
+    this.illustrationHeight = 100,
     required this.content,
     required this.onNext,
     this.onBack,
@@ -448,11 +456,13 @@ class _QuestionScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasIllustration = illustrationAsset != null;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
       child: Column(
         children: [
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             decoration: BoxDecoration(
@@ -468,7 +478,7 @@ class _QuestionScaffold extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: hasIllustration ? 8 : 14),
           Text(
             questionText,
             textAlign: TextAlign.center,
@@ -476,28 +486,26 @@ class _QuestionScaffold extends StatelessWidget {
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: Color(0xFF1E293B),
-              height: 1.5,
+              height: 1.45,
             ),
           ),
+          if (hasIllustration) ...[
+            const SizedBox(height: 6),
+            Image.asset(
+              illustrationAsset!,
+              height: illustrationHeight,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => SizedBox(height: illustrationHeight),
+            ),
+            const SizedBox(height: 4),
+          ],
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // 回答欄の拡大率（文字も枠もまとめて変わる）
-                final scale =
-                    const ['Q2', 'Q3', 'Q4', 'Q5'].contains(badgeText)
-                        ? 1.25
-                        : 1.0;
-                return FittedBox(
-                  child: SizedBox(
-                    width: constraints.maxWidth / scale,
-                    height: constraints.maxHeight / scale,
-                    child: content,
-                  ),
-                );
-              },
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: content,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -550,7 +558,7 @@ class _QuestionScaffold extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
         ],
       ),
     );
@@ -587,13 +595,13 @@ class _Q1ColorView extends StatelessWidget {
       content: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 0),
+          const SizedBox(height: 12),
           _OutlinedExclamationShape(
             fillColor: fillColor,
-            width: 100,
+            width: 150,
             height: 150,
           ),
-          const SizedBox(height: 56),
+          const SizedBox(height: 36),
           SizedBox(
             width: 220,
             child: Wrap(
@@ -719,50 +727,49 @@ class _Q2EmotionGridView extends StatelessWidget {
     return _QuestionScaffold(
       badgeText: 'Q2',
       questionText: '「!」をみたときに\n真っ先に思い浮かぶ感情は？',
+      illustrationAsset: 'assets/images/q2.png',
+      illustrationHeight: 200,
       canProceed: selectedValue != null,
       onBack: onBack,
       onNext: onNext,
       content: Center(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 14,
-              alignment: WrapAlignment.center,
-              children: options.map((option) {
-                final isSelected = selectedValue == option;
-                return SizedBox(
-                  width: 108,
-                  height: 44,
-                  child: OutlinedButton(
-                    onPressed: () => onSelect(option),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: isSelected
-                          ? const Color(0xFFE8EEF8)
-                          : Colors.white,
-                      side: BorderSide(
-                        color: isSelected
-                            ? const Color(0xFF1D4ED8)
-                            : const Color(0xFFCBD5E1),
-                        width: isSelected ? 1.8 : 1.0,
-                      ),
-                      shape: const StadiumBorder(),
-                      padding: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            alignment: WrapAlignment.center,
+            children: options.map((option) {
+              final isSelected = selectedValue == option;
+              return SizedBox(
+                width: 118,
+                height: 40,
+                child: OutlinedButton(
+                  onPressed: () => onSelect(option),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor:
+                        isSelected ? const Color(0xFFE8EEF8) : Colors.white,
+                    side: BorderSide(
+                      color: isSelected
+                          ? const Color(0xFF1D4ED8)
+                          : const Color(0xFFCBD5E1),
+                      width: isSelected ? 1.8 : 1.0,
                     ),
-                    child: Text(
-                      option,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: const Color(0xFF1E293B),
-                      ),
+                    shape: const StadiumBorder(),
+                    padding: EdgeInsets.zero,
+                  ),
+                  child: Text(
+                    option,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight:
+                          isSelected ? FontWeight.w800 : FontWeight.w600,
+                      color: const Color(0xFF1E293B),
                     ),
                   ),
-                );
-              }).toList(),
-            ),
+                ),
+              );
+            }).toList(),
           ),
         ),
       ),
@@ -774,6 +781,8 @@ class _Q2EmotionGridView extends StatelessWidget {
 class _SingleColumnChoiceView extends StatelessWidget {
   final String badgeText;
   final String questionText;
+  final String? illustrationAsset;
+  final double illustrationHeight;
   final List<String> options;
   final String? selectedValue;
   final ValueChanged<String> onSelect;
@@ -783,6 +792,8 @@ class _SingleColumnChoiceView extends StatelessWidget {
   const _SingleColumnChoiceView({
     required this.badgeText,
     required this.questionText,
+    this.illustrationAsset,
+    this.illustrationHeight = 100,
     required this.options,
     required this.selectedValue,
     required this.onSelect,
@@ -795,48 +806,48 @@ class _SingleColumnChoiceView extends StatelessWidget {
     return _QuestionScaffold(
       badgeText: badgeText,
       questionText: questionText,
+      illustrationAsset: illustrationAsset,
+      illustrationHeight: illustrationHeight,
       canProceed: selectedValue != null,
       onBack: onBack,
       onNext: onNext,
       content: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: options.map((option) {
-              final isSelected = selectedValue == option;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: SizedBox(
-                  width: 196,
-                  height: 42,
-                  child: OutlinedButton(
-                    onPressed: () => onSelect(option),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor:
-                          isSelected ? const Color(0xFFE8EEF8) : Colors.white,
-                      side: BorderSide(
-                        color: isSelected
-                            ? const Color(0xFF1D4ED8)
-                            : const Color(0xFFCBD5E1),
-                        width: isSelected ? 1.8 : 1.0,
-                      ),
-                      shape: const StadiumBorder(),
-                      padding: EdgeInsets.zero,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: options.map((option) {
+            final isSelected = selectedValue == option;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: SizedBox(
+                width: 216,
+                height: 38,
+                child: OutlinedButton(
+                  onPressed: () => onSelect(option),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor:
+                        isSelected ? const Color(0xFFE8EEF8) : Colors.white,
+                    side: BorderSide(
+                      color: isSelected
+                          ? const Color(0xFF1D4ED8)
+                          : const Color(0xFFCBD5E1),
+                      width: isSelected ? 1.8 : 1.0,
                     ),
-                    child: Text(
-                      option,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight:
-                            isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: const Color(0xFF1E293B),
-                      ),
+                    shape: const StadiumBorder(),
+                    padding: EdgeInsets.zero,
+                  ),
+                  child: Text(
+                    option,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight:
+                          isSelected ? FontWeight.w800 : FontWeight.w600,
+                      color: const Color(0xFF1E293B),
                     ),
                   ),
                 ),
-              );
-            }).toList(),
-          ),
+              ),
+            );
+          }).toList(),
         ),
       ),
     );
@@ -864,47 +875,45 @@ class _Q5FreeTextView extends StatelessWidget {
       onBack: onBack,
       onNext: onNext,
       content: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 6),
-              Image.asset(
-                'assets/images/q5.png',
-                height: 180,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const SizedBox(height: 132),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: 232,
-                height: 138,
-                child: TextField(
-                  controller: controller,
-                  maxLines: 5,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF1E293B),
-                    height: 1.5,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 6),
+            Image.asset(
+              'assets/images/q5.png',
+              height: 180,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const SizedBox(height: 132),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: 232,
+              height: 138,
+              child: TextField(
+                controller: controller,
+                maxLines: 5,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF1E293B),
+                  height: 1.5,
+                ),
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.all(14),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                   ),
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.all(14),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF1D4ED8),
-                        width: 1.6,
-                      ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF1D4ED8),
+                      width: 1.6,
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -934,46 +943,44 @@ class _Q6ShapeView extends StatelessWidget {
       onBack: onBack,
       onNext: onNext,
       content: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              _OutlinedExclamationShape(
-                fillColor: fillColor,
-                width: 80,
-                height: 130,
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: 224,
-                height: 46,
-                child: TextField(
-                  controller: controller,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF1E293B),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            _OutlinedExclamationShape(
+              fillColor: fillColor,
+              width: 80,
+              height: 130,
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: 224,
+              height: 46,
+              child: TextField(
+                controller: controller,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF1E293B),
+                ),
+                decoration: InputDecoration(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(23),
+                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                   ),
-                  decoration: InputDecoration(
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(23),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(23),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF1D4ED8),
-                        width: 1.6,
-                      ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(23),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF1D4ED8),
+                      width: 1.6,
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1005,32 +1012,30 @@ class _Q7ReasonView extends StatelessWidget {
       onBack: onBack,
       onNext: onSubmit,
       content: Center(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: SizedBox(
-              width: 232,
-              height: 156,
-              child: TextField(
-                controller: controller,
-                maxLines: 6,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF1E293B),
-                  height: 1.5,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: SizedBox(
+            width: 232,
+            height: 156,
+            child: TextField(
+              controller: controller,
+              maxLines: 6,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF1E293B),
+                height: 1.5,
+              ),
+              decoration: InputDecoration(
+                contentPadding: const EdgeInsets.all(14),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                 ),
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.all(14),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF1D4ED8),
-                      width: 1.6,
-                    ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF1D4ED8),
+                    width: 1.6,
                   ),
                 ),
               ),
