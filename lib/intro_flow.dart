@@ -55,7 +55,12 @@ class SplashScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const IExclamationLogo(size: 64),
+                Image.asset(
+                  'assets/images/applogo.png',
+                  width: 120,
+                  height: 110,
+                  fit: BoxFit.contain,
+                ),
                 const SizedBox(height: 32),
                 const Text(
                   '自分の「i」と、\n新発見「!」に出会う。',

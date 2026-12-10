@@ -24,9 +24,13 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 10, 18, 6),
-              child: IExclamationLogo(size: 28),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
+              child: Image.asset(
+                'assets/images/applogo.png',
+                height: 28,
+                fit: BoxFit.contain,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -138,7 +142,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                 ),
               ),
               Image.asset(
-                'assets/images/exclamation_red.png',
+                'assets/images/red_exclamation.png',
                 height: 82,
                 errorBuilder: (_, __, ___) => const Text(
                   '!',
@@ -339,7 +343,7 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                '← スキップ　／　「！」で図鑑へ →',
+                '← スキップ ／ 「！」で図鑑へ →',
                 style: TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
               Text(

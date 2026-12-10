@@ -150,6 +150,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   }
 
   Widget _buildBody() {
+    final selectedFillColor =
+        _q1ColorIndex != null ? _paletteColors[_q1ColorIndex!] : Colors.transparent;
+
     switch (_step) {
       case 0:
         return _StartView(
@@ -199,6 +202,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       case 6:
         return _Q6ShapeView(
           controller: _q6Controller,
+          fillColor: Colors.transparent, // Q1の色を使う場合は selectedFillColor に変更
           onNext: () => setState(() => _step = 7),
         );
       case 7:
@@ -241,7 +245,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   }
 }
 
-/// スタート画面（「さあ、はじめよう！」＋四隅の赤・青円＋i!ロゴ）
+/// スタート画面（「さあ、はじめよう！」＋四隅の赤・青円＋applogo画像）
 class _StartView extends StatelessWidget {
   final VoidCallback onStart;
 
@@ -282,7 +286,7 @@ class _StartView extends StatelessWidget {
             width: 124,
             height: 124,
             decoration: const BoxDecoration(
-              color: Color(0xFFD9232E),
+              color: Color(0xFFE12B38),
               shape: BoxShape.circle,
             ),
           ),
@@ -294,7 +298,7 @@ class _StartView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const _BurstExclamationMark(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
                 const Text(
                   'さあ、はじめよう！',
                   textAlign: TextAlign.center,
@@ -346,133 +350,17 @@ class _StartView extends StatelessWidget {
   }
 }
 
-/// 「i!」ロゴと周囲のアクセント線
+/// 保存した applogo 画像をそのまま表示するウィジェット
 class _BurstExclamationMark extends StatelessWidget {
   const _BurstExclamationMark();
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 130,
-      height: 105,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            top: 10,
-            left: 14,
-            child: Transform.rotate(
-              angle: -0.45,
-              child: Row(
-                children: [
-                  Container(
-                    width: 3,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD9232E),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Container(
-                    width: 3,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD9232E),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            top: 8,
-            right: 16,
-            child: Transform.rotate(
-              angle: 0.45,
-              child: Row(
-                children: [
-                  Container(
-                    width: 3,
-                    height: 13,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1D4ED8),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Container(
-                    width: 3,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1D4ED8),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Transform.rotate(
-                angle: -0.08,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF1D4ED8),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Container(
-                      width: 13,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1D4ED8),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-              Transform.rotate(
-                angle: 0.14,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 16,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD9232E),
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 13,
-                      height: 13,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD9232E),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return Image.asset(
+      'assets/images/applogo.png',
+      width: 120,
+      height: 110,
+      fit: BoxFit.contain,
     );
   }
 }
@@ -587,9 +475,7 @@ class _QuestionScaffold extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Center(
-              child: SingleChildScrollView(child: content),
-            ),
+            child: content,
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -622,7 +508,7 @@ class _QuestionScaffold extends StatelessWidget {
   }
 }
 
-/// Q1: 輪郭だけの「!」＋10色サークル（5×2）
+/// Q1: 上の文字と下の10色パレットの間で「!」が等間隔になるように配置
 class _Q1ColorView extends StatelessWidget {
   final int? selectedIndex;
   final List<Color> paletteColors;
@@ -638,27 +524,24 @@ class _Q1ColorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fillColor =
+        selectedIndex != null ? paletteColors[selectedIndex!] : Colors.transparent;
+
     return _QuestionScaffold(
       badgeText: 'Q1',
       questionText: '「!」に色を塗るとしたら\n何色？',
       canProceed: selectedIndex != null,
       onNext: onNext,
       content: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 12),
-          SizedBox(
+          const SizedBox(height: 0),
+          _OutlinedExclamationShape(
+            fillColor: fillColor,
             width: 80,
             height: 130,
-            child: CustomPaint(
-              painter: _OutlinedExclamationPainter(
-                fillColor: selectedIndex != null
-                    ? paletteColors[selectedIndex!]
-                    : Colors.transparent,
-              ),
-            ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 56),
           SizedBox(
             width: 220,
             child: Wrap(
@@ -688,7 +571,32 @@ class _Q1ColorView extends StatelessWidget {
               }),
             ),
           ),
+          const SizedBox(height: 4),
         ],
+      ),
+    );
+  }
+}
+
+/// Q1・Q6 共用の輪郭「!」シェイプ
+class _OutlinedExclamationShape extends StatelessWidget {
+  final Color fillColor;
+  final double width;
+  final double height;
+
+  const _OutlinedExclamationShape({
+    required this.fillColor,
+    this.width = 80,
+    this.height = 130,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: CustomPaint(
+        painter: _OutlinedExclamationPainter(fillColor: fillColor),
       ),
     );
   }
@@ -759,44 +667,48 @@ class _Q2EmotionGridView extends StatelessWidget {
       questionText: '「!」をみたときに\n真っ先に思い浮かぶ感情は？',
       canProceed: selectedValue != null,
       onNext: onNext,
-      content: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Wrap(
-          spacing: 14,
-          runSpacing: 14,
-          alignment: WrapAlignment.center,
-          children: options.map((option) {
-            final isSelected = selectedValue == option;
-            return SizedBox(
-              width: 108,
-              height: 44,
-              child: OutlinedButton(
-                onPressed: () => onSelect(option),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: isSelected
-                      ? const Color(0xFFE8EEF8)
-                      : Colors.white,
-                  side: BorderSide(
-                    color: isSelected
-                        ? const Color(0xFF1D4ED8)
-                        : const Color(0xFFCBD5E1),
-                    width: isSelected ? 1.8 : 1.0,
+      content: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 14,
+              alignment: WrapAlignment.center,
+              children: options.map((option) {
+                final isSelected = selectedValue == option;
+                return SizedBox(
+                  width: 108,
+                  height: 44,
+                  child: OutlinedButton(
+                    onPressed: () => onSelect(option),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: isSelected
+                          ? const Color(0xFFE8EEF8)
+                          : Colors.white,
+                      side: BorderSide(
+                        color: isSelected
+                            ? const Color(0xFF1D4ED8)
+                            : const Color(0xFFCBD5E1),
+                        width: isSelected ? 1.8 : 1.0,
+                      ),
+                      shape: const StadiumBorder(),
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: Text(
+                      option,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight:
+                            isSelected ? FontWeight.w800 : FontWeight.w600,
+                        color: const Color(0xFF1E293B),
+                      ),
+                    ),
                   ),
-                  shape: const StadiumBorder(),
-                  padding: EdgeInsets.zero,
-                ),
-                child: Text(
-                  option,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight:
-                        isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: const Color(0xFF1E293B),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
+                );
+              }).toList(),
+            ),
+          ),
         ),
       ),
     );
@@ -828,54 +740,60 @@ class _SingleColumnChoiceView extends StatelessWidget {
       questionText: questionText,
       canProceed: selectedValue != null,
       onNext: onNext,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: options.map((option) {
-          final isSelected = selectedValue == option;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: SizedBox(
-              width: 196,
-              height: 42,
-              child: OutlinedButton(
-                onPressed: () => onSelect(option),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor:
-                      isSelected ? const Color(0xFFE8EEF8) : Colors.white,
-                  side: BorderSide(
-                    color: isSelected
-                        ? const Color(0xFF1D4ED8)
-                        : const Color(0xFFCBD5E1),
-                    width: isSelected ? 1.8 : 1.0,
+      content: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: options.map((option) {
+              final isSelected = selectedValue == option;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SizedBox(
+                  width: 196,
+                  height: 42,
+                  child: OutlinedButton(
+                    onPressed: () => onSelect(option),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor:
+                          isSelected ? const Color(0xFFE8EEF8) : Colors.white,
+                      side: BorderSide(
+                        color: isSelected
+                            ? const Color(0xFF1D4ED8)
+                            : const Color(0xFFCBD5E1),
+                        width: isSelected ? 1.8 : 1.0,
+                      ),
+                      shape: const StadiumBorder(),
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: Text(
+                      option,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            isSelected ? FontWeight.w800 : FontWeight.w600,
+                        color: const Color(0xFF1E293B),
+                      ),
+                    ),
                   ),
-                  shape: const StadiumBorder(),
-                  padding: EdgeInsets.zero,
                 ),
-                child: Text(
-                  option,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight:
-                        isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: const Color(0xFF1E293B),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
+              );
+            }).toList(),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Q6: 黒い「!」＋1行入力ピル枠
+/// Q6: Q1と同じ輪郭「!」＋1行入力ピル枠
 class _Q6ShapeView extends StatelessWidget {
   final TextEditingController controller;
+  final Color fillColor;
   final VoidCallback onNext;
 
   const _Q6ShapeView({
     required this.controller,
+    required this.fillColor,
     required this.onNext,
   });
 
@@ -886,48 +804,48 @@ class _Q6ShapeView extends StatelessWidget {
       questionText: '「!」この形、何に見える？',
       canProceed: true,
       onNext: onNext,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 8),
-          const Text(
-            '!',
-            style: TextStyle(
-              fontSize: 112,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF0F172A),
-              height: 1.0,
-            ),
-          ),
-          const SizedBox(height: 28),
-          SizedBox(
-            width: 224,
-            height: 46,
-            child: TextField(
-              controller: controller,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF1E293B),
+      content: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              _OutlinedExclamationShape(
+                fillColor: fillColor,
+                width: 80,
+                height: 130,
               ),
-              decoration: InputDecoration(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(23),
-                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(23),
-                  borderSide: const BorderSide(
-                    color: Color(0xFF1D4ED8),
-                    width: 1.6,
+              const SizedBox(height: 28),
+              SizedBox(
+                width: 224,
+                height: 46,
+                child: TextField(
+                  controller: controller,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF1E293B),
+                  ),
+                  decoration: InputDecoration(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(23),
+                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(23),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF1D4ED8),
+                        width: 1.6,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -954,30 +872,34 @@ class _Q7ReasonView extends StatelessWidget {
       buttonText: isEvaluating ? '分析中...' : '診断結果を見る',
       buttonColor: const Color(0xFFD9232E),
       onNext: onSubmit,
-      content: Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: SizedBox(
-          width: 232,
-          height: 156,
-          child: TextField(
-            controller: controller,
-            maxLines: 6,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF1E293B),
-              height: 1.5,
-            ),
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.all(14),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: const BorderSide(
-                  color: Color(0xFF1D4ED8),
-                  width: 1.6,
+      content: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SizedBox(
+              width: 232,
+              height: 156,
+              child: TextField(
+                controller: controller,
+                maxLines: 6,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF1E293B),
+                  height: 1.5,
+                ),
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.all(14),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF1D4ED8),
+                      width: 1.6,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1005,203 +927,243 @@ class _DiagnosisResultView extends StatelessWidget {
     final alignX = outcome.x.clamp(-1.0, 1.0);
     final alignY = (-outcome.y).clamp(-1.0, 1.0);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const _ResultHeaderBurst(),
-            const SizedBox(height: 4),
-            const Text(
-              '診断結果',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1E293B),
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 56).clamp(0.0, double.infinity),
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'あなたのiタイプは...',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1E293B),
-              ),
-            ),
-            const SizedBox(height: 14),
-            // 2軸マップカード（上・下・左・右の余白と軸可動域を等間隔に調整）
-            Container(
-              width: 244,
-              height: 224,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEBF1FA),
-                borderRadius: BorderRadius.circular(18),
-              ),
+            child: SizedBox(
+              width: double.infinity,
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const SizedBox(
-                    height: 16,
-                    child: Center(
-                      child: Text(
-                        'ひらめき深さ',
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          const SizedBox(
-                            width: 34,
-                            child: Text(
-                              '現実的',
-                              textAlign: TextAlign.left,
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF1E293B),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Positioned.fill(
-                                    child: CustomPaint(
-                                      painter: _AxisCrossPainter(),
-                                    ),
-                                  ),
-                                  // ドット中心を基準に上下等間隔で配置し、名前は下にずらして描画
-                                  Align(
-                                    alignment: Alignment(alignX, alignY),
-                                    child: ValueListenableBuilder<TextEditingValue>(
-                                      valueListenable: nicknameController,
-                                      builder: (context, value, _) {
-                                        final label = value.text.trim().isEmpty
-                                            ? 'かりん'
-                                            : value.text.trim();
-                                        return Stack(
-                                          clipBehavior: Clip.none,
-                                          alignment: Alignment.center,
-                                          children: [
-                                            Container(
-                                              width: 11,
-                                              height: 11,
-                                              decoration: const BoxDecoration(
-                                                color: Color(0xFF1D4ED8),
-                                                shape: BoxShape.circle,
-                                              ),
-                                            ),
-                                            Positioned(
-                                              top: 13,
-                                              child: Text(
-                                                label,
-                                                style: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFF1E293B),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 34,
-                            child: Text(
-                              '抽象的',
-                              textAlign: TextAlign.right,
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF1E293B),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 16,
-                    child: Center(
-                      child: Text(
-                        'ひらめき浅さ',
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              width: 244,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEBF1FA),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                children: [
+                  const _ResultHeaderBurst(),
+                  const SizedBox(height: 6),
                   const Text(
-                    'ニックネームを設定しよう！',
+                    '診断結果',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF1E293B),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'あなたのiタイプは...',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
                   Container(
-                    height: 36,
+                    width: 260,
+                    height: 232,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: const Color(0xFFEBF1FA),
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: TextField(
-                      controller: nicknameController,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF1E293B),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const SizedBox(
+                          height: 16,
+                          child: Center(
+                            child: Text(
+                              'ひらめき深さ',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF1E293B),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                const SizedBox(
+                                  width: 36,
+                                  child: Text(
+                                    '現実的',
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        Positioned.fill(
+                                          child: CustomPaint(
+                                            painter: _AxisCrossPainter(),
+                                          ),
+                                        ),
+                                        Align(
+                                          alignment: Alignment(alignX, alignY),
+                                          child: ValueListenableBuilder<TextEditingValue>(
+                                            valueListenable: nicknameController,
+                                            builder: (context, value, _) {
+                                              final label = value.text.trim().isEmpty
+                                                  ? 'かりん'
+                                                  : value.text.trim();
+                                              return Stack(
+                                                clipBehavior: Clip.none,
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  Container(
+                                                    width: 11,
+                                                    height: 11,
+                                                    decoration: const BoxDecoration(
+                                                      color: Color(0xFF1D4ED8),
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                                  Positioned(
+                                                    top: 13,
+                                                    child: Text(
+                                                      label,
+                                                      style: const TextStyle(
+                                                        fontSize: 9.5,
+                                                        fontWeight: FontWeight.w700,
+                                                        color: Color(0xFF1E293B),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(
+                                  width: 36,
+                                  child: Text(
+                                    '抽象的',
+                                    textAlign: TextAlign.right,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 16,
+                          child: Center(
+                            child: Text(
+                              'ひらめき浅さ',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF1E293B),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: 260,
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEBF1FA),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'ニックネームを設定しよう！',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1E293B),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(19),
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              const Positioned(
+                                left: 14,
+                                child: Icon(
+                                  Icons.edit,
+                                  size: 15,
+                                  color: Color(0xFF475569),
+                                ),
+                              ),
+                              TextField(
+                                controller: nicknameController,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: Color(0xFF1E293B),
+                                ),
+                                decoration: const InputDecoration(
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 36,
+                                    vertical: 10,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    width: 88,
+                    height: 32,
+                    child: ElevatedButton(
+                      onPressed: onNext,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1D4ED8),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: EdgeInsets.zero,
+                        shape: const StadiumBorder(),
                       ),
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                        prefixIcon: Icon(
-                          Icons.edit,
-                          size: 14,
-                          color: Color(0xFF475569),
+                      child: const Text(
+                        'つぎへ',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -1209,31 +1171,9 @@ class _DiagnosisResultView extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
-            SizedBox(
-              width: 78,
-              height: 30,
-              child: ElevatedButton(
-                onPressed: onNext,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1D4ED8),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: const StadiumBorder(),
-                ),
-                child: const Text(
-                  'つぎへ',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1374,72 +1314,94 @@ class _FirstPostPreviewView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const _BurstExclamationMark(),
-            const SizedBox(height: 12),
-            const Text(
-              'これが、あなたの\n最初の投稿になります！',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1D4ED8),
-                height: 1.45,
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 72).clamp(0.0, double.infinity),
             ),
-            const SizedBox(height: 18),
-            _PreviewAnswerCard(
-              badgeText: 'Q6',
-              question: '「!」この形、\n何に見える？',
-              answer: q6Text.isEmpty ? '（未入力）' : q6Text,
-            ),
-            const SizedBox(height: 12),
-            _PreviewAnswerCard(
-              badgeText: 'Q7',
-              question: 'Q6でそう見えたのは、\nどうして？',
-              answer: q7Text.isEmpty ? '（未入力）' : q7Text,
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'みんながどんな形に見えたのか、\nさっそく投稿を見てみよう！',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 10.5,
-                color: Color(0xFF64748B),
-                height: 1.55,
-              ),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              width: 128,
-              height: 36,
-              child: ElevatedButton(
-                onPressed: onPostAndStart,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1D4ED8),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: const StadiumBorder(),
-                ),
-                child: const Text(
-                  '投稿して始める！',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const _BurstExclamationMark(),
+                  const SizedBox(height: 16),
+                  RichText(
+                    textAlign: TextAlign.center,
+                    text: const TextSpan(
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E293B),
+                        height: 1.5,
+                      ),
+                      children: [
+                        TextSpan(text: 'これが、あなたの\n'),
+                        TextSpan(
+                          text: '最初の投稿',
+                          style: TextStyle(
+                            color: Color(0xFF1D4ED8),
+                          ),
+                        ),
+                        TextSpan(text: 'になります！'),
+                      ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 24),
+                  _PreviewAnswerCard(
+                    badgeText: 'Q6',
+                    question: '「!」この形、\n何に見える？',
+                    answer: q6Text,
+                  ),
+                  const SizedBox(height: 16),
+                  _PreviewAnswerCard(
+                    badgeText: 'Q7',
+                    question: 'Q6でそう見えたのは、\nどうして？',
+                    answer: q7Text,
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'みんながどんな形に見えたのか、\nさっそく投稿を見てみよう！',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF64748B),
+                      height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: 146,
+                    height: 38,
+                    child: ElevatedButton(
+                      onPressed: onPostAndStart,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1D4ED8),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: EdgeInsets.zero,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: const Text(
+                        '投稿して始める！',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1457,19 +1419,24 @@ class _PreviewAnswerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasAnswer = answer.trim().isNotEmpty;
+
     return Container(
-      width: 244,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      width: 276,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFCBD5E1)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFCBD5E1),
+          width: 1.4,
+        ),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
             decoration: BoxDecoration(
               color: const Color(0xFF1D4ED8),
               borderRadius: BorderRadius.circular(999),
@@ -1478,12 +1445,12 @@ class _PreviewAnswerCard extends StatelessWidget {
               badgeText,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 10.5,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w800,
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1491,18 +1458,18 @@ class _PreviewAnswerCard extends StatelessWidget {
                 Text(
                   question,
                   style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
                     color: Color(0xFF1E293B),
-                    height: 1.4,
+                    height: 1.45,
                   ),
                 ),
-                if (answer != '（未入力）') ...[
+                if (hasAnswer) ...[
                   const SizedBox(height: 6),
                   Text(
                     answer,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF334155),
                     ),
