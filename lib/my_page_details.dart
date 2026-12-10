@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+import 'models.dart';
+
+/// マイページから開く、自分の投稿の詳細画面
+/// 最初に投稿カードが表示され、下にスクロールするとコメントが読める
+class MyPostDetailScreen extends StatelessWidget {
+  final AppStore store;
+  final PostItem post;
+
+  const MyPostDetailScreen({
+    super.key,
+    required this.store,
+    required this.post,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false, // 左上の戻るボタンは出さない
+        actions: [
+          // 右上の閉じるボタン
+          IconButton(
+            tooltip: '閉じる',
+            icon: const Icon(Icons.close, color: AppColors.textDark),
+            onPressed: () => Navigator.pop(context),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: AnimatedBuilder(
+        animation: store,
+        builder: (context, _) {
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                children: [
+                  // 画面の高さの88%をカードにして、下にコメントが少し見えるようにする
+                  SizedBox(
+                    height: constraints.maxHeight * 0.88,
+                    child: _buildPostCard(),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'コメント（${post.comments.length}）',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (post.comments.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Text(
+                        'まだコメントはありません',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    )
+                  else
+                    for (final comment in post.comments)
+                      _buildComment(comment as PostComment),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPostCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x28000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // アイコン＋ユーザー名
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 20,
+                backgroundColor: AppColors.placeholderGray,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  post.authorName,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // 写真エリア（写真の保存に対応するまでは、お題を表示）
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: post.cardColor,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Text(
+                post.promptTitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          // 投稿の一言
+          Text(
+            post.discoveryText,
+            style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+          ),
+          const SizedBox(height: 12),
+          // 「！」の数とコメント数
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 15,
+                backgroundColor: AppColors.accentRed,
+                child: Text(
+                  '!',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${post.exclamationCount}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 24),
+              const Icon(Icons.chat_bubble_outline, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                '${post.comments.length}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComment(PostComment comment) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderGray),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 12,
+                backgroundColor: AppColors.placeholderGray,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  comment.authorName,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Text(
+                comment.timeLabel,
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(comment.text, style: const TextStyle(fontSize: 13)),
+        ],
+      ),
+    );
+  }
+}

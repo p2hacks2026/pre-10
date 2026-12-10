@@ -141,7 +141,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                 totalSteps: 7,
                 onBack: _goBack,
               ),
-            Expanded(
+              Expanded(
               child: _buildBody(),
             ),
           ],
@@ -468,8 +468,23 @@ class _QuestionScaffold extends StatelessWidget {
               height: 1.5,
             ),
           ),
-          Expanded(
-            child: content,
+                    Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // 回答欄の拡大率（文字も枠もまとめて変わる）
+                final scale =
+                    const ['Q2', 'Q3', 'Q4', 'Q5'].contains(badgeText)
+                        ? 1.25
+                        : 1.0;
+                return FittedBox(
+                  child: SizedBox(
+                    width: constraints.maxWidth / scale,
+                    height: constraints.maxHeight / scale,
+                    child: content,
+                  ),
+                );
+              },
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(

@@ -1,67 +1,81 @@
 import 'package:flutter/material.dart';
 import 'models.dart';
 import 'common_widgets.dart';
+import 'my_page_details.dart';
 
 class MyPageScreen extends StatelessWidget {
   final AppStore store;
 
   const MyPageScreen({super.key, required this.store});
 
-  void _openMenuSheet(BuildContext context) {
-    showModalBottomSheet(
+    void _openMenuSheet(BuildContext context) {
+    showGeneralDialog(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: const Text('発見マップ'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => DiscoveryMapScreen(store: store),
+      barrierDismissible: true,
+      barrierLabel: 'メニューを閉じる',
+      barrierColor: const Color(0xD9FFFFFF), // 背景を白くぼかす濃さ
+      transitionDuration: const Duration(milliseconds: 250),
+      pageBuilder: (ctx, animation, secondaryAnimation) {
+        void open(Widget screen) {
+          Navigator.pop(ctx);
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => screen),
+          );
+        }
+
+        return Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 48), // メニュー上端の位置
+            child: SizedBox(
+              width: 230, // メニューの幅
+              height: double.infinity,
+              child: Material(
+                color: Colors.white,
+                                elevation: 8,
+                shadowColor: const Color(0x40000000),
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(32),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: IconButton(
+                          icon: const Icon(Icons.menu, color: AppColors.textDark),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ),
                     ),
-                  );
-                },
-              ),
-              const Divider(height: 1),
-              ListTile(
-                title: const Text('MY図鑑'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => MyEncyclopediaScreen(store: store),
+                    _MenuItem(
+                      label: '発見マップ',
+                      onTap: () => open(DiscoveryMapScreen(store: store)),
                     ),
-                  );
-                },
-              ),
-              const Divider(height: 1),
-              ListTile(
-                title: const Text('ニックネームの変更'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => EditNicknameScreen(store: store),
+                    _MenuItem(
+                      label: 'MY図鑑',
+                      onTap: () => open(MyEncyclopediaScreen(store: store)),
                     ),
-                  );
-                },
+                    _MenuItem(
+                      label: 'ニックネームの変更',
+                      onTap: () => open(EditNicknameScreen(store: store)),
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
+        );
+      },
+      transitionBuilder: (ctx, animation, secondaryAnimation, child) {
+        return SlideTransition(
+          position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          ),
+          child: child,
         );
       },
     );
@@ -109,7 +123,7 @@ class MyPageScreen extends StatelessWidget {
     );
   }
 
-  @override
+   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: store,
@@ -119,6 +133,7 @@ class MyPageScreen extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: Colors.white,
             elevation: 0,
+            scrolledUnderElevation: 0, // スクロール時にグレーになるのを防ぐ
             actions: [
               IconButton(
                 icon: const Icon(Icons.menu, color: AppColors.textDark),
@@ -126,87 +141,106 @@ class MyPageScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            children: [
-              const Center(
-                child: CircleAvatar(
-                  radius: 36,
-                  backgroundColor: AppColors.placeholderGray,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Center(
-                child: Text(
-                  store.diagnosis.nickname,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              GestureDetector(
-                onTap: () => _showMapPopup(context),
-                child: QuadrantMapCard(position: store.diagnosis.position),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                '・あなたの投稿',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              ),
-              const SizedBox(height: 10),
-              ...store.posts.map((rawPost) {
-                final post = rawPost as PostItem;
-                return Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: AppColors.borderGray),
-                    ),
-                  ),
-                  child: Row(
+          body: CustomScrollView(
+            slivers: [
+              // 上部に固定されるプロフィール部分
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _ProfileHeaderDelegate(
+                  child: Column(
                     children: [
-                      Container(
-                        width: 64,
-                        height: 52,
-                        color: AppColors.placeholderGray,
+                      const CircleAvatar(
+                        radius: 36,
+                        backgroundColor: AppColors.placeholderGray,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 10),
+                      Text(
+                        store.diagnosis.nickname,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      GestureDetector(
+                        onTap: () => _showMapPopup(context),
+                        child: QuadrantMapCard(
+                          position: store.diagnosis.position,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // ここから下がスクロールする部分
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList.builder(
+                  itemCount: store.posts.length,
+                  itemBuilder: (context, index) {
+                    final post = store.posts[index] as PostItem;
+                      return InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                           MaterialPageRoute(
+                            builder: (_) => MyPostDetailScreen(store: store, post: post),
+                            ),
+                           ),
+                  child: Container(
+                      // ここから下は元のまま(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: AppColors.borderGray),
+                          ),
+                        ),
+                        child: Row(
                           children: [
-                            Text(
-                              post.promptTitle,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                            Container(
+                              width: 64,
+                              height: 52,
+                              color: AppColors.placeholderGray,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    post.promptTitle,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    post.discoveryText,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              post.discoveryText,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textMuted,
+                            const Text(
+                              'i',
+                              style: TextStyle(
+                                color: AppColors.primaryBlue,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 22,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Text(
-                        'i',
-                        style: TextStyle(
-                          color: AppColors.primaryBlue,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 22,
-                        ),
-                      ),
-                    ],
                   ),
-                );
-              }),
+                  );
+                  },
+                ),
+              ),
             ],
           ),
         );
@@ -439,4 +473,88 @@ class DiscoveryMapScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MenuItem extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _MenuItem({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(left: 10, right: 6),
+        padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.textDark)),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
+  static const double profileHeight = 400; // プロフィール部分の縮む前の高さ
+  static const double titleHeight = 36; // 「あなたの投稿」の高さ
+  static const double minScale = 0.6; // 縮んだ後の倍率
+
+  final Widget child;
+
+  const _ProfileHeaderDelegate({required this.child});
+
+  @override
+  double get maxExtent => profileHeight + titleHeight;
+
+  @override
+  double get minExtent => profileHeight * minScale + titleHeight;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Container(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // アイコン・名前・分布図（スクロールで縮む）
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: FittedBox(
+                child: SizedBox(
+                  width: 350,
+                  height: profileHeight,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+          // 見出し（常に同じ大きさで表示）
+          Container(
+            height: titleHeight,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              '・あなたの投稿',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _ProfileHeaderDelegate oldDelegate) => true;
 }
