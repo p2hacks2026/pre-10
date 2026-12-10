@@ -1,0 +1,127 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+
+/// プロフィール全体を表すモデルクラス
+class UserProfile {
+  const UserProfile({
+    required this.uid,
+    required this.nickname,
+    this.avatarUrl,
+  });
+
+  final String uid;
+  final String nickname;
+  final String? avatarUrl;
+
+  /// Firestore のドキュメントデータから UserProfile を生成する
+  factory UserProfile.fromMap(String uid, Map<String, dynamic> data) {
+    return UserProfile(
+      uid: uid,
+      nickname: (data['nickname'] as String?)?.trim() ?? '',
+      avatarUrl: data['avatarUrl'] as String?,
+    );
+  }
+
+  /// Firestore 保存用の Map に変換する
+  Map<String, dynamic> toMap({bool includeTimestamp = false}) {
+    final map = <String, dynamic>{
+      'nickname': nickname.trim(),
+      if (avatarUrl != null) 'avatarUrl': avatarUrl,
+    };
+
+    if (includeTimestamp) {
+      map['updatedAt'] = FieldValue.serverTimestamp();
+    }
+
+    return map;
+  }
+
+  /// 一部だけ書き換えた新しいインスタンスを作る
+  UserProfile copyWith({
+    String? nickname,
+    String? avatarUrl,
+  }) {
+    return UserProfile(
+      uid: uid,
+      nickname: nickname ?? this.nickname,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+    );
+  }
+}
+
+/// ログイン中ユーザーのプロフィール（ニックネーム・プロフィール画像）を
+/// Cloud Firestore と Firebase Storage に保存・取得するサービスクラス
+class UserProfileService {
+  UserProfileService({
+    FirebaseFirestore? firestore,
+    FirebaseStorage? storage,
+    FirebaseAuth? auth,
+  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+        _storage = storage ?? FirebaseStorage.instance,
+        _auth = auth ?? FirebaseAuth.instance;
+
+  final FirebaseFirestore _firestore;
+  final FirebaseStorage _storage;
+  final FirebaseAuth _auth;
+
+  // 現在ログイン中のユーザーID（未ログイン時は null）
+  String? get _uid => _auth.currentUser?.uid;
+
+  /// Firestore から保存済みのプロフィール情報を取得する
+  Future<UserProfile?> fetchProfile() async {
+    final uid = _uid;
+    if (uid == null) return null;
+
+    // users/{uid} ドキュメントを読み込む
+    final doc = await _firestore.collection('users').doc(uid).get();
+    final data = doc.data();
+    if (!doc.exists || data == null) return null;
+
+    return UserProfile.fromMap(uid, data);
+  }
+
+  /// ニックネーム（および任意でプロフィール画像URL）を Firestore に保存する
+  Future<void> saveProfile({
+    required String nickname,
+    String? avatarUrl,
+  }) async {
+    final uid = _uid;
+    if (uid == null) return;
+
+    final data = <String, dynamic>{
+      'nickname': nickname.trim(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    // 画像URLが渡された場合のみ更新対象に含める
+    if (avatarUrl != null) {
+      data['avatarUrl'] = avatarUrl;
+    }
+
+    // merge: true にすることで既存フィールドを消さずに更新する
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .set(data, SetOptions(merge: true));
+  }
+
+  /// 画像のバイト列（Web / モバイル共通）を Storage にアップロードし、URL を返す
+  Future<String?> uploadAvatarBytes(Uint8List bytes) async {
+    final uid = _uid;
+    if (uid == null) return null;
+
+    // ユーザーごとの画像パスに保存
+    final ref = _storage.ref().child('users/$uid/avatar.jpg');
+    await ref.putData(
+      bytes,
+      SettableMetadata(contentType: 'image/jpeg'),
+    );
+
+    // 画面表示用にダウンロードURLを取得して返す
+    return ref.getDownloadURL();
+  }
+}
