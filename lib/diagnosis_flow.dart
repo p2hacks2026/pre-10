@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 import 'common_widgets.dart';
 import 'diagnosis_logic.dart';
+import 'user_profile_service.dart';
 
 class DiagnosisScreen extends StatefulWidget {
-  final Object? store;
+  final AppStore? store;
   final VoidCallback onCompleted;
   final Future<AiDiagnosisAdjustment?> Function(
     DiagnosisAnswers answers,
@@ -230,8 +231,16 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           nickname: nickname,
           q6Text: _q6Controller.text.trim(),
           q7Text: _q7Controller.text.trim(),
-          onPostAndStart: () {
+          onPostAndStart: () async{
             debugPrint('Start with nickname: $nickname');
+            
+            // 1. アプリ内の AppStore にニックネームを反映（マイページ等に即時反映）
+            widget.store?.updateNickname(nickname);
+
+            // 2. Firestore にもニックネームを保存
+            await UserProfileService().saveProfile(nickname: nickname);
+
+            if (!mounted) return;
             widget.onCompleted();
           },
         );
