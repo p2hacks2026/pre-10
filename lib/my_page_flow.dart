@@ -9,10 +9,32 @@ import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 
-class MyPageScreen extends StatelessWidget {
+class MyPageScreen extends StatefulWidget {
   final AppStore store;
 
   const MyPageScreen({super.key, required this.store});
+
+  @override
+  State<MyPageScreen> createState() => _MyPageScreenState();
+}
+
+class _MyPageScreenState extends State<MyPageScreen> {
+  final UserProfileService _profileService = UserProfileService();
+  String? _avatarUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    final profile = await _profileService.fetchProfile();
+    if (!mounted) return;
+    setState(() {
+      _avatarUrl = profile?.avatarUrl;
+    });
+  }
 
   void _openMenuSheet(BuildContext context) {
     showGeneralDialog(
@@ -22,9 +44,14 @@ class MyPageScreen extends StatelessWidget {
       barrierColor: const Color(0xD9FFFFFF), // 背景を白くぼかす濃さ
       transitionDuration: const Duration(milliseconds: 250),
       pageBuilder: (ctx, animation, secondaryAnimation) {
-        void open(Widget screen) {
+        Future<void> open(Widget screen) async {
           Navigator.pop(ctx);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => screen),
+          );
+          // 編集画面から戻ってきたらプロフィールを再取得
+          await _loadProfile();
         }
 
         return Align(
@@ -59,15 +86,18 @@ class MyPageScreen extends StatelessWidget {
                     ),
                     _MenuItem(
                       label: '発見マップ',
-                      onTap: () => open(DiscoveryMapScreen(store: store)),
+                      onTap: () =>
+                          open(DiscoveryMapScreen(store: widget.store)),
                     ),
                     _MenuItem(
                       label: 'MY図鑑',
-                      onTap: () => open(MyEncyclopediaScreen(store: store)),
+                      onTap: () =>
+                          open(MyEncyclopediaScreen(store: widget.store)),
                     ),
                     _MenuItem(
                       label: 'プロフィールの変更',
-                      onTap: () => open(EditNicknameScreen(store: store)),
+                      onTap: () =>
+                          open(EditNicknameScreen(store: widget.store)),
                     ),
                   ],
                 ),
@@ -89,10 +119,12 @@ class MyPageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasAvatar = _avatarUrl != null && _avatarUrl!.isNotEmpty;
+
     return ListenableBuilder(
-      listenable: store,
+      listenable: widget.store,
       builder: (context, _) {
-        final nickname = store.diagnosis.nickname;
+        final nickname = widget.store.diagnosis.nickname;
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -115,9 +147,12 @@ class MyPageScreen extends StatelessWidget {
                 delegate: _ProfileHeaderDelegate(
                   child: Column(
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 36,
                         backgroundColor: AppColors.placeholderGray,
+                        backgroundImage: hasAvatar
+                            ? NetworkImage(_avatarUrl!)
+                            : null,
                       ),
                       const SizedBox(height: 10),
                       Text(
@@ -130,7 +165,9 @@ class MyPageScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      QuadrantMapCard(position: store.diagnosis.position),
+                      QuadrantMapCard(
+                        position: widget.store.diagnosis.position,
+                      ),
                     ],
                   ),
                 ),
@@ -139,15 +176,17 @@ class MyPageScreen extends StatelessWidget {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 sliver: SliverList.builder(
-                  itemCount: store.posts.length,
+                  itemCount: widget.store.posts.length,
                   itemBuilder: (context, index) {
-                    final post = store.posts[index] as PostItem;
+                    final post = widget.store.posts[index] as PostItem;
                     return InkWell(
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              MyPostDetailScreen(store: store, post: post),
+                          builder: (_) => MyPostDetailScreen(
+                            store: widget.store,
+                            post: post,
+                          ),
                         ),
                       ),
                       child: Container(
@@ -416,7 +455,7 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'ニックネームの変更',
+          'プロフィールの変更',
           style: TextStyle(
             color: AppColors.textDark,
             fontSize: 15,
