@@ -43,7 +43,7 @@ class MyPostDetailScreen extends StatelessWidget {
                   // 画面の高さの88%をカードにして、下にコメントが少し見えるようにする
                   SizedBox(
                     height: constraints.maxHeight * 0.88,
-                    child: _buildPostCard(),
+                    child: _buildPostCard(context),
                   ),
                   const SizedBox(height: 20),
                   Text(
@@ -79,7 +79,41 @@ class MyPostDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPostCard() {
+  // 「削除しますか？」と確認してから削除する
+  Future<void> _confirmDelete(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text('削除しますか？'),
+        content: const Text('削除した投稿は元に戻せません。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('キャンセル'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              '削除する',
+              style: TextStyle(color: AppColors.accentRed),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final deleted = await store.deletePost(post.id);
+    // 削除中に「×」で閉じていた場合は、何もしない
+    if (deleted &&
+        context.mounted &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      Navigator.pop(context);
+    }
+  }
+
+  Widget _buildPostCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -114,6 +148,15 @@ class MyPostDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              // 削除ボタン
+              IconButton(
+                tooltip: '削除',
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: AppColors.accentRed,
+                ),
+                onPressed: () => _confirmDelete(context),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -144,6 +187,13 @@ class MyPostDetailScreen extends StatelessWidget {
             post.discoveryText,
             style: const TextStyle(fontSize: 14, color: AppColors.textDark),
           ),
+          if (post.focusNote != 'ここに目をつけて発想したよ！') ...[
+            const SizedBox(height: 4),
+            Text(
+              '理由：${post.focusNote}',
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ],
           const SizedBox(height: 12),
           // 「！」の数とコメント数
           Row(

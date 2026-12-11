@@ -21,12 +21,21 @@ Future<void> main() async {
   runApp(const IExclamationApp());
 }
 
+// どの画面からでもエラーメッセージを出せるようにするキー
+final GlobalKey<ScaffoldMessengerState> messengerKey =
+    GlobalKey<ScaffoldMessengerState>();
+
+void showMessage(String message) {
+  messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+}
+
 class IExclamationApp extends StatelessWidget {
   const IExclamationApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      scaffoldMessengerKey: messengerKey,
       title: 'i! 発想・診断アプリ',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -38,22 +47,26 @@ class IExclamationApp extends StatelessWidget {
         return Container(
           color: const Color(0xFFF1F4F9),
           alignment: Alignment.center,
-          child: Container(
-            width: 390,
-            height: 844,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x22000000),
-                  blurRadius: 24,
-                  offset: Offset(0, 8),
-                ),
-              ],
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              width: 390,
+              height: 844,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x22000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: child,
             ),
-            child: child,
           ),
         );
       },
@@ -62,7 +75,7 @@ class IExclamationApp extends StatelessWidget {
   }
 }
 
-enum AppStage { splash, onboarding, login, diagnosis, main }
+enum AppStage { splash, onboarding, login, loading, diagnosis, main }
 
 class AppRootFlow extends StatefulWidget {
   const AppRootFlow({super.key});
@@ -77,6 +90,30 @@ class _AppRootFlowState extends State<AppRootFlow> {
   int _bottomTabIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _store.onSyncError = showMessage;
+  }
+
+  // ログイン後に保存済みデータを読み込む
+  Future<void> _loadAfterLogin() async {
+    setState(() => _stage = AppStage.loading);
+    try {
+      final diagnosed = await _store.loadUserData();
+      if (!mounted) return;
+      // 診断済みのアカウントは、そのままホームへ
+      setState(
+        () => _stage = diagnosed ? AppStage.main : AppStage.diagnosis,
+      );
+    } catch (e) {
+      debugPrint('Load error: $e');
+      if (!mounted) return;
+      setState(() => _stage = AppStage.login);
+      showMessage('データを読み込めませんでした。もう一度ログインしてください');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     switch (_stage) {
       case AppStage.splash:
@@ -88,8 +125,10 @@ class _AppRootFlowState extends State<AppRootFlow> {
           onComplete: () => setState(() => _stage = AppStage.login),
         );
       case AppStage.login:
-        return LoginScreen(
-          onLogin: () => setState(() => _stage = AppStage.diagnosis),
+        return LoginScreen(onLogin: _loadAfterLogin);
+      case AppStage.loading:
+        return const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
         );
       case AppStage.diagnosis:
         return DiagnosisScreen(
@@ -127,62 +166,74 @@ class _CustomBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'icon': Icons.home_outlined, 'label': 'ホーム'},
-      {'icon': Icons.add_circle_outline, 'label': '投稿'},
+      {'icon': Icons.home_outlined, 'label': '　ホーム　'},
+      {'icon': Icons.add_circle_outline, 'label': ' 投稿 '},
       {'icon': Icons.person_outline, 'label': 'マイページ'},
     ];
 
     return SafeArea(
       top: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(24, 6, 24, 12),
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(32),
-          border: Border.all(color: AppColors.borderGray),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(items.length, (i) {
-            final selected = currentIndex == i;
-            final item = items[i] as Map;
-            return GestureDetector(
-              onTap: () => onTap(i),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.softBlueBg : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      item['icon'] as IconData,
-                      size: 20,
-                      color: selected
-                          ? AppColors.primaryBlue
-                          : AppColors.textDark,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item['label'] as String,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight:
-                            selected ? FontWeight.bold : FontWeight.normal,
-                        color: selected
-                            ? AppColors.primaryBlue
-                            : AppColors.textDark,
-                      ),
-                    ),
-                  ],
-                ),
+      child: Center(
+        heightFactor: 1.0,
+        child: Container(
+          width: 220,
+          margin: const EdgeInsets.only(top: 6, bottom: 12),
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(36),
+            border: Border.all(color: AppColors.borderGray),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x14000000),
+                blurRadius: 12,
+                offset: Offset(0, 4),
               ),
-            );
-          }),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (int i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(width: 5), // ← アイコン同士の距離（ここを調整）
+                _buildNavItem(context, items[i] as Map, i),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(BuildContext context, Map item, int i) {
+    final selected = currentIndex == i;
+    return GestureDetector(
+      onTap: () => onTap(i),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.softBlueBg : Colors.transparent,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              item['icon'] as IconData,
+              size: 22,
+              color: selected ? AppColors.primaryBlue : AppColors.textDark,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              item['label'] as String,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                color: selected ? AppColors.primaryBlue : AppColors.textDark,
+              ),
+            ),
+          ],
         ),
       ),
     );
