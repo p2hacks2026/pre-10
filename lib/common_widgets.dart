@@ -212,14 +212,14 @@ class QuadrantMapCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
-            'ひらめき深さ',
+            'イマジネーション',
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Row(
             children: [
               const Text(
-                '現実的',
+                '論理',
                 style: TextStyle(fontSize: 10, color: AppColors.textDark),
               ),
               const SizedBox(width: 4),
@@ -236,14 +236,14 @@ class QuadrantMapCard extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               const Text(
-                '抽象的',
+                '直感',
                 style: TextStyle(fontSize: 10, color: AppColors.textDark),
               ),
             ],
           ),
           const SizedBox(height: 6),
           const Text(
-            'ひらめき浅さ',
+            'リアル',
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
           ),
         ],
@@ -262,7 +262,8 @@ class _QuadrantAxisPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = AppColors.textDark
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
 
     final cx = size.width / 2;
     final cy = size.height / 2;
@@ -270,12 +271,31 @@ class _QuadrantAxisPainter extends CustomPainter {
     canvas.drawLine(Offset(cx, 0), Offset(cx, size.height), paint);
     canvas.drawLine(Offset(0, cy), Offset(size.width, cy), paint);
 
+    // 上下左右の矢印
+    canvas.drawLine(Offset(cx, 0), Offset(cx - 4, 5), paint);
+    canvas.drawLine(Offset(cx, 0), Offset(cx + 4, 5), paint);
+
+    canvas.drawLine(Offset(cx, size.height), Offset(cx - 4, size.height - 5), paint);
+    canvas.drawLine(Offset(cx, size.height), Offset(cx + 4, size.height - 5), paint);
+
+    canvas.drawLine(Offset(0, cy), Offset(5, cy - 4), paint);
+    canvas.drawLine(Offset(0, cy), Offset(5, cy + 4), paint);
+
+    canvas.drawLine(Offset(size.width, cy), Offset(size.width - 5, cy - 4), paint);
+    canvas.drawLine(Offset(size.width, cy), Offset(size.width - 5, cy + 4), paint);
+
     if (position != null) {
       final px = cx + position!.x.clamp(-1.0, 1.0) * (size.width / 2 - 14);
       final py = cy - position!.y.clamp(-1.0, 1.0) * (size.height / 2 - 14);
       final dot = Offset(px, py);
 
-      canvas.drawCircle(dot, 5.5, Paint()..color = AppColors.primaryBlue);
+      canvas.drawCircle(
+        dot,
+        5.5,
+        Paint()
+          ..color = AppColors.primaryBlue
+          ..style = PaintingStyle.fill,
+      );
 
       final tp = TextPainter(
         text: TextSpan(

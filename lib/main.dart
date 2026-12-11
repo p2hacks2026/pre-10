@@ -102,7 +102,10 @@ class _AppRootFlowState extends State<AppRootFlow> {
             index: _bottomTabIndex,
             children: [
               HomeFeedScreen(store: _store),
-              CreatePostScreen(store: _store),
+              CreatePostScreen(
+                store: _store,
+                onBackToHome: () => setState(() => _bottomTabIndex = 0),
+              ),
               MyPageScreen(store: _store),
             ],
           ),
@@ -127,62 +130,74 @@ class _CustomBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'icon': Icons.home_outlined, 'label': 'ホーム'},
-      {'icon': Icons.add_circle_outline, 'label': '投稿'},
+      {'icon': Icons.home_outlined, 'label': ' ホーム '},
+      {'icon': Icons.add_circle_outline, 'label': ' 投稿 '},
       {'icon': Icons.person_outline, 'label': 'マイページ'},
     ];
 
     return SafeArea(
       top: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(24, 6, 24, 12),
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(32),
-          border: Border.all(color: AppColors.borderGray),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(items.length, (i) {
-            final selected = currentIndex == i;
-            final item = items[i] as Map;
-            return GestureDetector(
-              onTap: () => onTap(i),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.softBlueBg : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      item['icon'] as IconData,
-                      size: 20,
-                      color: selected
-                          ? AppColors.primaryBlue
-                          : AppColors.textDark,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item['label'] as String,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight:
-                            selected ? FontWeight.bold : FontWeight.normal,
-                        color: selected
-                            ? AppColors.primaryBlue
-                            : AppColors.textDark,
-                      ),
-                    ),
-                  ],
-                ),
+      child: Center(
+        heightFactor: 1.0,
+        child: Container(
+          width: 220,
+          margin: const EdgeInsets.only(top: 6, bottom: 12),
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(36),
+            border: Border.all(color: AppColors.borderGray),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x14000000),
+                blurRadius: 12,
+                offset: Offset(0, 4),
               ),
-            );
-          }),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (int i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(width: 5), // ← アイコン同士の距離（ここを調整）
+                _buildNavItem(context, items[i] as Map, i),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(BuildContext context, Map item, int i) {
+    final selected = currentIndex == i;
+    return GestureDetector(
+      onTap: () => onTap(i),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.softBlueBg : Colors.transparent,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              item['icon'] as IconData,
+              size: 22,
+              color: selected ? AppColors.primaryBlue : AppColors.textDark,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              item['label'] as String,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                color: selected ? AppColors.primaryBlue : AppColors.textDark,
+              ),
+            ),
+          ],
         ),
       ),
     );
