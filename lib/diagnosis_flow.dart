@@ -1167,7 +1167,7 @@ class _DiagnosisResultView extends StatelessWidget {
                                 const SizedBox(
                                   width: 36,
                                   child: Text(
-                                    '論理',
+                                    '直感',
                                     textAlign: TextAlign.right,
                                     style: TextStyle(
                                       fontSize: 10,
