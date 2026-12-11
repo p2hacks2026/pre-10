@@ -124,6 +124,10 @@ class _MyPageScreenState extends State<MyPageScreen> {
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
+        final myPosts = widget.store.posts
+            .cast<PostItem>()
+            .where((p) => p.isMine)
+            .toList();
         final nickname = widget.store.diagnosis.nickname;
 
         return Scaffold(
@@ -176,9 +180,9 @@ class _MyPageScreenState extends State<MyPageScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 sliver: SliverList.builder(
-                  itemCount: widget.store.posts.length,
+                  itemCount: myPosts.length,
                   itemBuilder: (context, index) {
-                    final post = widget.store.posts[index] as PostItem;
+                    final post = myPosts[index];
                     return InkWell(
                       onTap: () => Navigator.push(
                         context,

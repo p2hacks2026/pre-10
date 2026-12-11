@@ -109,6 +109,61 @@ class UserProfileService {
         .set(data, SetOptions(merge: true));
   }
 
+  bool get isLoggedIn => _uid != null;
+
+  // users/{uid} ドキュメント（未ログイン時はエラー）
+  DocumentReference<Map<String, dynamic>> get _userDoc {
+    final uid = _uid;
+    if (uid == null) throw StateError('ログインしていません');
+    return _firestore.collection('users').doc(uid);
+  }
+
+  /// ニックネーム・診断結果・投稿をまとめて読み込む（未保存なら null）
+  Future<Map<String, dynamic>?> fetchUserData() async {
+    final doc = await _userDoc.get();
+    return doc.data();
+  }
+
+  /// ニックネームと診断結果を保存する
+  Future<void> saveDiagnosis({
+    required String nickname,
+    required Map<String, dynamic> diagnosis,
+  }) {
+    return _userDoc.set({
+      'nickname': nickname.trim(),
+      'diagnosis': diagnosis,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// 投稿を1件保存する（同じIDなら上書き）
+  Future<void> savePost(String postId, Map<String, dynamic> post) {
+    return _userDoc.set({
+      'posts': {postId: post},
+    }, SetOptions(merge: true));
+  }
+
+  /// 投稿を1件削除する
+  Future<void> deletePost(String postId) {
+    return _userDoc.update({
+      FieldPath(['posts', postId]): FieldValue.delete(),
+    });
+  }
+
+  /// 他の人の投稿につけた「！」と、自分が書いたコメントを保存する
+  Future<void> saveReaction(String postId, Map<String, dynamic> reaction) {
+    return _userDoc.set({
+      'reactions': {postId: reaction},
+    }, SetOptions(merge: true));
+  }
+
+  /// 「みんなの回答」につけた「！」を保存する
+  Future<void> saveAnswerReaction(int index, bool isExclaimed) {
+    return _userDoc.set({
+      'answerReactions': {'$index': isExclaimed},
+    }, SetOptions(merge: true));
+  }
+
   /// 画像のバイト列（Web / モバイル共通）を Storage にアップロードし、URL を返す
   Future<String?> uploadAvatarBytes(Uint8List bytes) async {
     final uid = _uid;

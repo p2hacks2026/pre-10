@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 //import 'common_widgets.dart';
 import 'diagnosis_logic.dart';
-import 'user_profile_service.dart';
 
 class DiagnosisScreen extends StatefulWidget {
   final AppStore? store;
@@ -41,6 +40,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
 
   DiagnosisOutcome? _outcome;
   bool _isEvaluating = false;
+  bool _isSaving = false; // 二重投稿を防ぐ
 
   // Q1 10色（上段5色・下段5色・濃いめ）
   static const List<Color> _paletteColors = [
@@ -241,14 +241,41 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           nickname: nickname,
           q6Text: _q6Controller.text.trim(),
           q7Text: _q7Controller.text.trim(),
-          onPostAndStart: () async {
-            debugPrint('Start with nickname: $nickname');
+          onPostAndStart: () async{
+            if (_isSaving) return;
+            _isSaving = true;
 
-            // 1. アプリ内の AppStore にニックネームを反映（マイページ等に即時反映）
-            widget.store?.updateNickname(nickname);
+            final store = widget.store;
+            final outcome = _outcome;
+            if (store != null && outcome != null) {
+              final answers = _collectAnswers();
+              final q6 = answers.q6WhatItLooksLike.trim();
+              final q7 = answers.q7WhyItLooksLikeThat.trim();
 
-            // 2. Firestore にもニックネームを保存
-            await UserProfileService().saveProfile(nickname: nickname);
+              // 1. ニックネームと診断結果を保存
+              store.updateNickname(nickname);
+              await store.saveDiagnosis(
+                x: outcome.x,
+                y: outcome.y,
+                summaryComment: outcome.summaryComment,
+                q1ColorIndex: answers.q1ColorIndex,
+                q2: answers.q2Emotion,
+                q3: answers.q3Frequency,
+                q4: answers.q4Focus,
+                q5: answers.q5Frequency ?? '',
+                q6: q6,
+                q7: q7,
+              );
+
+              // 2. Q6の回答を最初の投稿にする
+              if (q6.isNotEmpty) {
+                await store.addPost(
+                  promptTitle: '「！」この形、何に見える？',
+                  discoveryText: q6,
+                  focusNote: q7.isEmpty ? 'ここに目をつけて発想したよ！' : q7,
+                );
+              }
+            }
 
             if (!mounted) return;
             widget.onCompleted();
@@ -511,7 +538,25 @@ class _QuestionScaffold extends StatelessWidget {
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: content,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // 回答欄の拡大率（文字も枠もまとめて変わる）
+                    final scale =
+                        const ['Q2', 'Q3', 'Q4', 'Q5'].contains(badgeText)
+                            ? 1.25
+                            : 1.0;
+                    return SizedBox(
+                      width: constraints.maxWidth,
+                      child: FittedBox(
+                        fit: BoxFit.fitWidth,
+                        child: SizedBox(
+                          width: constraints.maxWidth / scale,
+                          child: content,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
