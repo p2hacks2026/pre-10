@@ -703,8 +703,13 @@ class _ActionCircleButton extends StatelessWidget {
 
 class CreatePostScreen extends StatefulWidget {
   final AppStore store;
+  final VoidCallback? onBackToHome;
 
-  const CreatePostScreen({super.key, required this.store});
+  const CreatePostScreen({
+    super.key,
+    required this.store,
+    this.onBackToHome,
+  });
 
   @override
   State<CreatePostScreen> createState() => _CreatePostScreenState();
@@ -736,8 +741,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         ? '「$symbolValue」何に見える？'
         : '写真で見つけた発見 #${_selectedPhotoIndex + 1}';
 
-    final fx = _stampOffset == null ? 0.5 : (_stampOffset!.dx / 310).clamp(0.1, 0.9);
-    final fy = _stampOffset == null ? 0.5 : (_stampOffset!.dy / 250).clamp(0.1, 0.9);
+    final fx =
+        _stampOffset == null ? 0.5 : (_stampOffset!.dx / 310).clamp(0.1, 0.9);
+    final fy =
+        _stampOffset == null ? 0.5 : (_stampOffset!.dy / 250).clamp(0.1, 0.9);
 
     widget.store.addPost(
       promptTitle: prompt,
@@ -1035,8 +1042,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               ),
               const SizedBox(height: 32),
               PrimaryPillButton(
-                label: 'お題選択にもどる',
-                onPressed: () => setState(() => _mode = 0),
+                label: 'ホームに戻る',
+                onPressed: () {
+                  setState(() => _mode = 0);
+                  widget.onBackToHome?.call();
+                },
               ),
             ],
           ),
