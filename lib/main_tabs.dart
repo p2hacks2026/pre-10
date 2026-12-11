@@ -719,6 +719,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   int _mode = 0;
   int _selectedPhotoIndex = 0;
   Offset? _stampOffset;
+  bool _isDraggingStamp = false;
+  bool _isDraggingFromBanner = false;
+  final GlobalKey _photoBoxKey = GlobalKey();
+  Size _photoBoxSize = const Size(310, 250);
 
   final TextEditingController _symbolController = TextEditingController();
   final TextEditingController _discoveryController = TextEditingController();
@@ -741,10 +745,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         ? '「$symbolValue」何に見える？'
         : '写真で見つけた発見 #${_selectedPhotoIndex + 1}';
 
-    final fx =
-        _stampOffset == null ? 0.5 : (_stampOffset!.dx / 310).clamp(0.1, 0.9);
-    final fy =
-        _stampOffset == null ? 0.5 : (_stampOffset!.dy / 250).clamp(0.1, 0.9);
+    final boxW = _photoBoxSize.width > 0 ? _photoBoxSize.width : 310.0;
+    final boxH = _photoBoxSize.height > 0 ? _photoBoxSize.height : 250.0;
+    final fx = _stampOffset == null
+        ? 0.5
+        : (_stampOffset!.dx / boxW).clamp(0.1, 0.9);
+    final fy = _stampOffset == null
+        ? 0.5
+        : (_stampOffset!.dy / boxH).clamp(0.1, 0.9);
 
     widget.store.addPost(
       promptTitle: prompt,
@@ -797,6 +805,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   onTap: () {
                     _discoveryController.clear();
                     _stampOffset = null;
+                    _isDraggingStamp = false;
+                    _isDraggingFromBanner = false;
                     setState(() => _mode = 2);
                   },
                 ),
@@ -889,6 +899,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 onTap: () {
                   setState(() {
                     _selectedPhotoIndex = idx;
+                    _stampOffset = null;
+                    _isDraggingStamp = false;
+                    _isDraggingFromBanner = false;
                     _mode = 3;
                   });
                 },
@@ -908,6 +921,45 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     }
 
     if (_mode == 3) {
+      void updateFromGlobalPosition(Offset globalPos) {
+        final renderBox =
+            _photoBoxKey.currentContext?.findRenderObject() as RenderBox?;
+        if (renderBox == null) return;
+        final localPos = renderBox.globalToLocal(globalPos);
+        final size = renderBox.size;
+        if (size.width <= 0 || size.height <= 0) return;
+
+        _photoBoxSize = size;
+        setState(() {
+          _stampOffset = Offset(
+            localPos.dx.clamp(0.0, size.width),
+            localPos.dy.clamp(0.0, size.height),
+          );
+        });
+      }
+
+      Widget buildRedExclamationImage({
+        required double width,
+        required double height,
+        required double fallbackFontSize,
+      }) {
+        return Image.asset(
+          'assets/images/red_exclamation.png',
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => Text(
+            '!',
+            style: TextStyle(
+              color: AppColors.accentRed,
+              fontSize: fallbackFontSize,
+              fontWeight: FontWeight.w900,
+              height: 1.0,
+            ),
+          ),
+        );
+      }
+
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -923,44 +975,67 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GestureDetector(
-                onTapDown: (details) {
-                  setState(() => _stampOffset = details.localPosition);
-                },
-                child: Container(
-                  height: 250,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.placeholderGray,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Stack(
-                    children: [
-                      const Center(
-                        child: Text(
-                          'タップして「！」スタンプを配置',
-                          style: TextStyle(color: AppColors.textMuted),
-                        ),
-                      ),
-                      if (_stampOffset != null)
-                        Positioned(
-                          left: _stampOffset!.dx - 16,
-                          top: _stampOffset!.dy - 16,
-                          child: const CircleAvatar(
-                            radius: 16,
-                            backgroundColor: AppColors.accentRed,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const boxHeight = 250.0;
+                  _photoBoxSize = Size(constraints.maxWidth, boxHeight);
+
+                  return Container(
+                    key: _photoBoxKey,
+                    height: boxHeight,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: AppColors.placeholderGray,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Stack(
+                      children: [
+                        if (_stampOffset == null)
+                          const Center(
                             child: Text(
-                              '!',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                              ),
+                              '下の「！」を押したままスライドして置こう！',
+                              style: TextStyle(color: AppColors.textMuted),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
+                        if (_stampOffset != null)
+                          Positioned(
+                            left: _stampOffset!.dx - 18,
+                            top: _stampOffset!.dy - 18,
+                            child: _isDraggingStamp
+                                ? Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white,
+                                      border: Border.all(
+                                        color: AppColors.accentRed,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: buildRedExclamationImage(
+                                      width: 20,
+                                      height: 24,
+                                      fallbackFontSize: 18,
+                                    ),
+                                  )
+                                : SizedBox(
+                                    width: 36,
+                                    height: 36,
+                                    child: Center(
+                                      child: buildRedExclamationImage(
+                                        width: 24,
+                                        height: 30,
+                                        fallbackFontSize: 24,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
               Container(
@@ -969,9 +1044,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   color: AppColors.softRedBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Text(
                         'この「！」スタンプした写真の中で発見した発想を書いてみよう！',
                         style: TextStyle(
@@ -981,15 +1056,33 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(width: 8),
-                    CircleAvatar(
-                      radius: 14,
-                      backgroundColor: Colors.white,
-                      child: Text(
-                        '!',
-                        style: TextStyle(
-                          color: AppColors.accentRed,
-                          fontWeight: FontWeight.w900,
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onPanStart: (details) {
+                        _isDraggingFromBanner = true;
+                        _isDraggingStamp = true;
+                        updateFromGlobalPosition(details.globalPosition);
+                      },
+                      onPanUpdate: (details) {
+                        if (!_isDraggingFromBanner) return;
+                        _isDraggingStamp = true;
+                        updateFromGlobalPosition(details.globalPosition);
+                      },
+                      onPanEnd: (_) {
+                        _isDraggingFromBanner = false;
+                        setState(() => _isDraggingStamp = false);
+                      },
+                      onPanCancel: () {
+                        _isDraggingFromBanner = false;
+                        setState(() => _isDraggingStamp = false);
+                      },
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: Colors.white,
+                        child: buildRedExclamationImage(
+                          width: 20,
+                          height: 24,
+                          fallbackFontSize: 18,
                         ),
                       ),
                     ),
@@ -1028,7 +1121,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const IExclamationLogo(size: 64, showConfetti: true),
+              Image.asset(
+                'assets/images/logo.png',
+                width: 150,
+                height: 140,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) =>
+                    const IExclamationLogo(size: 64, showConfetti: true),
+              ),
               const SizedBox(height: 20),
               const Text(
                 '投稿が完了しました！',

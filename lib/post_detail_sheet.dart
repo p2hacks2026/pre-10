@@ -90,11 +90,13 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                     LayoutBuilder(
                       builder: (context, constraints) {
                         const double boxHeight = 230;
+                        const double markerSize = 40;
                         final double markerLeft =
                             (constraints.maxWidth * post.focusX.clamp(0.1, 0.9)) -
-                                22;
+                                (markerSize / 2);
                         final double markerTop =
-                            (boxHeight * post.focusY.clamp(0.1, 0.9)) - 22;
+                            (boxHeight * post.focusY.clamp(0.1, 0.9)) -
+                                (markerSize / 2);
 
                         return Container(
                           height: boxHeight,
@@ -118,20 +120,14 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                               Positioned(
                                 left: markerLeft,
                                 top: markerTop,
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: AppColors.accentRed.withAlpha(35),
-                                    border: Border.all(
-                                      color: AppColors.accentRed,
-                                      width: 2.5,
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: const CircleAvatar(
-                                    radius: 12,
+                                child: Image.asset(
+                                  'assets/images/red_exclamation.png',
+                                  width: markerSize,
+                                  height: markerSize,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) =>
+                                      const CircleAvatar(
+                                    radius: 14,
                                     backgroundColor: AppColors.accentRed,
                                     child: Text(
                                       '!',
