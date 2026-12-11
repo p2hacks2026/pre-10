@@ -25,6 +25,12 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
     super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    widget.store.loadComments(widget.postId); // 開くたびに最新を読み込む
+  }
+
   void _sendComment() {
     widget.store.addComment(widget.postId, _commentController.text);
     _commentController.clear();
@@ -71,6 +77,7 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    if (postSymbolOf(post) == null) ...[
                     const Row(
                       children: [
                         Icon(
@@ -90,7 +97,10 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    if (postImageOf(post) != null)
+                    ],
+                    if (postSymbolOf(post) != null)
+                      SizedBox(height: 230, child: SymbolView(post: post))
+                    else if (postImageOf(post) != null)
                       SizedBox(height: 230, child: StampedPhoto(post: post))
                     else
                       LayoutBuilder(
@@ -159,7 +169,9 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '「${post.discoveryText}」— ${post.focusNote}',
+                        postSymbolOf(post) != null
+                            ? '「${post.discoveryText}」'
+                            : '「${post.discoveryText}」— ${post.focusNote}',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -191,9 +203,11 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                           children: [
                             Row(
                               children: [
-                                const CircleAvatar(
+                                AuthorAvatar(
+                                  url: c.isMine
+                                      ? widget.store.avatarUrl
+                                      : c.authorAvatarUrl,
                                   radius: 12,
-                                  backgroundColor: AppColors.placeholderGray,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(

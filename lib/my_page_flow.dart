@@ -185,15 +185,18 @@ class _MyPageScreenState extends State<MyPageScreen> {
                   itemBuilder: (context, index) {
                     final post = myPosts[index];
                     return InkWell(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => MyPostDetailScreen(
-                            store: widget.store,
-                            post: post,
+                      onTap: () {
+                        widget.store.loadComments(post.id);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MyPostDetailScreen(
+                              store: widget.store,
+                              post: post,
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: const BoxDecoration(

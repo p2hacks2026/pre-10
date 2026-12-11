@@ -64,6 +64,8 @@ class PostComment {
   final String text;
   final String timeLabel;
   final int? createdAt; // 投稿した時刻（保存用）
+  final bool isMine; // 自分が書いたコメントか
+  final String? authorAvatarUrl; // 書いた人のアイコン画像
 
   const PostComment({
     required this.id,
@@ -71,6 +73,8 @@ class PostComment {
     required this.text,
     this.timeLabel = 'たった今',
     this.createdAt,
+    this.isMine = true,
+    this.authorAvatarUrl,
   });
 
   Map<String, dynamic> toMap() => {
@@ -88,6 +92,9 @@ class PostComment {
       text: map['text'] as String? ?? '',
       timeLabel: _timeLabel(createdAt),
       createdAt: createdAt,
+      // 個人データに保存したコメントには isMine がなく、すべて自分のもの
+      isMine: map['isMine'] as bool? ?? true,
+      authorAvatarUrl: map['authorAvatarUrl'] as String?,
     );
   }
 
@@ -235,6 +242,7 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
     // まだ公開していない自分の投稿も公開する（完了は待たない）
     _publishMyPosts();
+    _loadAllComments();
     return saved is Map;
   }
 
@@ -277,9 +285,41 @@ class AppStore extends ChangeNotifier {
       }
       posts.sort((a, b) => (b as PostItem).id.compareTo((a as PostItem).id));
       notifyListeners();
+      await _loadAllComments();
     } catch (e) {
       debugPrint('みんなの投稿を更新できませんでした: $e');
     }
+  }
+
+  /// 投稿についたみんなのコメントを読み込む
+  Future<void> loadComments(String postId) async {
+    if (!_service.isLoggedIn) return;
+    try {
+      final shared = await _service.fetchComments(postId).timeout(_timeout);
+      final idx = posts.indexWhere((p) => (p as PostItem).id == postId);
+      if (idx == -1 || shared.isEmpty) return;
+      final post = posts[idx] as PostItem;
+
+      // 手元のコメントと合わせて、古い順に並べる（同じIDは1件にする）
+      final merged = {
+        for (final c in post.comments.cast<PostComment>()) c.id: c,
+        for (final map in shared) map['id'] as String: PostComment.fromMap(map),
+      }.values.toList()
+        ..sort((a, b) => (a.createdAt ?? 0).compareTo(b.createdAt ?? 0));
+      post.comments
+        ..clear()
+        ..addAll(merged);
+      post.commentCount = post.comments.length;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('コメントを読み込めませんでした: $e');
+    }
+  }
+
+  Future<void> _loadAllComments() async {
+    await Future.wait([
+      for (final post in posts.cast<PostItem>().toList()) loadComments(post.id),
+    ]);
   }
 
   // 他の人に見せる内容（自分の反応やコメントは含めない）
@@ -365,7 +405,7 @@ class AppStore extends ChangeNotifier {
         // createdAt があるのは、ユーザーが書いたコメントだけ
         'comments': [
           for (final c in post.comments.cast<PostComment>())
-            if (c.createdAt != null) c.toMap(),
+            if (c.createdAt != null && c.isMine) c.toMap(),
         ],
       }),
       '「！」やコメントを保存できませんでした',
@@ -487,7 +527,8 @@ class AppStore extends ChangeNotifier {
         'isExclaimed': post.isExclaimed,
         'isCollected': post.isCollected,
         'comments': [
-          for (final c in post.comments) (c as PostComment).toMap(),
+          for (final c in post.comments.cast<PostComment>())
+            if (c.isMine) c.toMap(),
         ],
       }),
       '投稿を保存できませんでした',
@@ -611,16 +652,27 @@ class AppStore extends ChangeNotifier {
     final idx = posts.indexWhere((p) => (p as PostItem).id == postId);
     if (idx != -1) {
       final post = posts[idx] as PostItem;
-      post.comments.add(
-        PostComment(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          authorName: diagnosis.nickname,
-          text: trimmed,
-          createdAt: DateTime.now().millisecondsSinceEpoch,
-        ),
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final comment = PostComment(
+        id: now.toString(),
+        authorName: diagnosis.nickname,
+        // 保存先のルールに合わせて500文字まで
+        text: trimmed.length > 500 ? trimmed.substring(0, 500) : trimmed,
+        createdAt: now,
+        authorAvatarUrl: avatarUrl,
       );
+      post.comments.add(comment);
       post.commentCount = post.comments.length;
       notifyListeners();
+      _sync(
+        () => _service.addSharedComment(post.id, comment.id, {
+          'authorName': comment.authorName,
+          'authorAvatarUrl': comment.authorAvatarUrl,
+          'text': comment.text,
+          'createdAt': comment.createdAt,
+        }),
+        'コメントを送れませんでした',
+      );
       _saveChange(post);
     }
   }

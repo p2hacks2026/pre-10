@@ -10,6 +10,55 @@ ImageProvider? postImageOf(PostItem post) {
   return null;
 }
 
+/// 記号の投稿なら、その記号を返す（写真などの投稿は null）
+String? postSymbolOf(PostItem post) {
+  final symbol = post.symbolText?.trim() ?? '';
+  return post.isSymbolPost && symbol.isNotEmpty ? symbol : null;
+}
+
+/// 記号とお題を、枠の大きさに合わせて表示する
+class SymbolView extends StatelessWidget {
+  final PostItem post;
+
+  const SymbolView({super.key, required this.post});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                postSymbolOf(post) ?? '',
+                style: const TextStyle(
+                  fontSize: 128,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primaryBlue,
+                  height: 1.05,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          post.promptTitle,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: AppColors.textMuted,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// 投稿者のアイコン（画像がなければグレーの丸）
 class AuthorAvatar extends StatelessWidget {
   final String? url;
@@ -122,11 +171,25 @@ class PostThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = postImageOf(post);
+    final symbol = postSymbolOf(post);
     return Container(
       width: width,
       height: height,
-      color: AppColors.placeholderGray,
-      child: image == null
+      color: symbol != null ? AppColors.softBlueBg : AppColors.placeholderGray,
+      child: symbol != null
+          ? Padding(
+              padding: const EdgeInsets.all(6),
+              child: FittedBox(
+                child: Text(
+                  symbol,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+              ),
+            )
+          : image == null
           ? null
           : Image(
               image: image,
