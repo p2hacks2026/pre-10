@@ -104,6 +104,8 @@ class PostItem {
   String authorName;
   final String promptTitle;
   final String discoveryText;
+  final bool isSymbolPost;
+  final String? symbolText;
   final Color cardColor;
   final double focusX;
   final double focusY;
@@ -120,6 +122,8 @@ class PostItem {
     required this.authorName,
     required this.promptTitle,
     required this.discoveryText,
+    this.isSymbolPost = false,
+    this.symbolText,
     this.cardColor = AppColors.placeholderGray,
     this.focusX = 0.62,
     this.focusY = 0.36,
@@ -150,39 +154,9 @@ class PostItem {
 class AppStore extends ChangeNotifier {
   final DiagnosisState diagnosis = DiagnosisState();
 
-  final List everyoneAnswers = [
-    
-  ];
+  final List everyoneAnswers = [];
 
-  final List posts = [
-    PostItem(
-      id: '1',
-      authorName: 'あなた',
-      promptTitle: 'この形何に見える？',
-      discoveryText: 'お花に見えた！',
-      focusX: 0.65,
-      focusY: 0.35,
-      focusNote: '上の丸と下の縦線が花と茎みたいに見えた！',
-      exclamationCount: 21,
-      commentCount: 2,
-      isExclaimed: true,
-      isCollected: true,
-    ),
-    PostItem(
-      id: '2',
-      authorName: 'そら',
-      promptTitle: 'この雲何に見える？',
-      discoveryText: '空を泳ぐクジラに見えた！',
-      cardColor: const Color(0xFFE2E8F0),
-      focusX: 0.38,
-      focusY: 0.52,
-      focusNote: 'ふくらんだお腹のカーブがクジラっぽかった！',
-      exclamationCount: 14,
-      commentCount: 2,
-      isExclaimed: false,
-      isCollected: false,
-    ),
-  ];
+  final List posts = [];
 
   late final UserProfileService _service = UserProfileService();
 
@@ -299,7 +273,6 @@ class AppStore extends ChangeNotifier {
   Future<void> saveDiagnosis({
     required double x,
     required double y,
-    required String typeTitle,
     required String summaryComment,
     required int? q1ColorIndex,
     required String? q2,
@@ -325,7 +298,6 @@ class AppStore extends ChangeNotifier {
         diagnosis: {
           'x': x,
           'y': y,
-          'typeTitle': typeTitle,
           'summaryComment': summaryComment,
           'q1ColorIndex': q1ColorIndex,
           'q2': q2,
@@ -372,6 +344,8 @@ class AppStore extends ChangeNotifier {
       () => _service.savePost(post.id, {
         'promptTitle': post.promptTitle,
         'discoveryText': post.discoveryText,
+        'isSymbolPost': post.isSymbolPost,
+        'symbolText': post.symbolText,
         'focusX': post.focusX,
         'focusY': post.focusY,
         'focusNote': post.focusNote,
@@ -396,6 +370,8 @@ class AppStore extends ChangeNotifier {
       authorName: diagnosis.nickname,
       promptTitle: map['promptTitle'] as String? ?? '',
       discoveryText: map['discoveryText'] as String? ?? '',
+      isSymbolPost: map['isSymbolPost'] as bool? ?? false,
+      symbolText: map['symbolText'] as String?,
       focusX: (map['focusX'] as num?)?.toDouble() ?? 0.5,
       focusY: (map['focusY'] as num?)?.toDouble() ?? 0.5,
       focusNote: map['focusNote'] as String? ?? 'ここに目をつけて発想したよ！',
@@ -445,6 +421,8 @@ class AppStore extends ChangeNotifier {
   Future<void> addPost({
     required String promptTitle,
     required String discoveryText,
+    bool isSymbolPost = false,
+    String? symbolText,
     double focusX = 0.5,
     double focusY = 0.5,
     String focusNote = 'ここに目をつけて発想したよ！',
@@ -454,6 +432,8 @@ class AppStore extends ChangeNotifier {
       authorName: diagnosis.nickname,
       promptTitle: promptTitle,
       discoveryText: discoveryText,
+      isSymbolPost: isSymbolPost,
+      symbolText: symbolText,
       focusX: focusX,
       focusY: focusY,
       focusNote: focusNote,

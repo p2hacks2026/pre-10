@@ -224,7 +224,6 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               y: 0.45,
               baseX: -0.25,
               baseY: 0.45,
-              typeTitle: 'ひらめき深掘りタイプ',
               summaryComment: 'あなたの回答から発想の傾向をまとめました。',
               usedAi: false,
             );
@@ -258,7 +257,6 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               await store.saveDiagnosis(
                 x: outcome.x,
                 y: outcome.y,
-                typeTitle: outcome.typeTitle,
                 summaryComment: outcome.summaryComment,
                 q1ColorIndex: answers.q1ColorIndex,
                 q2: answers.q2Emotion,
@@ -537,26 +535,28 @@ class _QuestionScaffold extends StatelessWidget {
             const SizedBox(height: 4),
           ],
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  // 回答欄の拡大率（文字も枠もまとめて変わる）
-                  final scale =
-                      const ['Q2', 'Q3', 'Q4', 'Q5'].contains(badgeText)
-                          ? 1.25
-                          : 1.0;
-                  return SizedBox(
-                    width: constraints.maxWidth,
-                    child: FittedBox(
-                      fit: BoxFit.fitWidth,
-                      child: SizedBox(
-                        width: constraints.maxWidth / scale,
-                        child: content,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // 回答欄の拡大率（文字も枠もまとめて変わる）
+                    final scale =
+                        const ['Q2', 'Q3', 'Q4', 'Q5'].contains(badgeText)
+                            ? 1.25
+                            : 1.0;
+                    return SizedBox(
+                      width: constraints.maxWidth,
+                      child: FittedBox(
+                        fit: BoxFit.fitWidth,
+                        child: SizedBox(
+                          width: constraints.maxWidth / scale,
+                          child: content,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -650,13 +650,14 @@ class _Q1ColorView extends StatelessWidget {
       content: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 12),
-          _OutlinedExclamationShape(
+          const SizedBox(height: 6),
+          _Q1ExclamationMark(
             fillColor: fillColor,
-            width: 150,
-            height: 150,
+            width: 112,
+            height: 166,
+            strokeWidth: 6.5,
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: 24),
           SizedBox(
             width: 220,
             child: Wrap(
@@ -693,7 +694,110 @@ class _Q1ColorView extends StatelessWidget {
   }
 }
 
-/// Q1・Q6 共用の輪郭「!」シェイプ（細めの黒枠）
+/// Q1専用：参考画像に近い「上部が丸く広がり、下へ向かってすぼまる輪郭＋下リング」の「!」[cite: 4]
+class _Q1ExclamationMark extends StatelessWidget {
+  final Color fillColor;
+  final double width;
+  final double height;
+  final double strokeWidth;
+
+  const _Q1ExclamationMark({
+    required this.fillColor,
+    this.width = 112,
+    this.height = 166,
+    this.strokeWidth = 6.5,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size(width, height),
+      painter: _Q1ExclamationPainter(
+        fillColor: fillColor,
+        strokeWidth: strokeWidth,
+      ),
+    );
+  }
+}
+
+class _Q1ExclamationPainter extends CustomPainter {
+  final Color fillColor;
+  final double strokeWidth;
+
+  const _Q1ExclamationPainter({
+    required this.fillColor,
+    required this.strokeWidth,
+  });
+
+  Path _buildStemPath(Size size, double inset, double ringTopY) {
+    final topHalfWidth = (size.width * 0.34) - inset;
+    final bottomHalfWidth = (size.width * 0.145) - inset;
+    final centerX = size.width / 2;
+
+    final gap = (size.height * 0.08).clamp(10.0, 20.0);
+    final stemTopArcCenterY = topHalfWidth + inset;
+    final stemBottomY = (ringTopY - gap).clamp(
+      stemTopArcCenterY + 10.0,
+      ringTopY - 8.0,
+    );
+
+    final leftTopX = centerX - topHalfWidth;
+    final rightTopX = centerX + topHalfWidth;
+    final leftBottomX = centerX - bottomHalfWidth;
+    final rightBottomX = centerX + bottomHalfWidth;
+
+    return Path()
+      ..moveTo(leftTopX, stemTopArcCenterY)
+      ..arcToPoint(
+        Offset(rightTopX, stemTopArcCenterY),
+        radius: Radius.circular(topHalfWidth),
+        clockwise: true,
+      )
+      ..lineTo(rightBottomX, stemBottomY)
+      ..quadraticBezierTo(
+        centerX,
+        stemBottomY - (bottomHalfWidth * 0.35),
+        leftBottomX,
+        stemBottomY,
+      )
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final inset = strokeWidth / 2;
+    final ringRadius = (size.width * 0.21) - inset;
+    final ringCenter = Offset(size.width / 2, size.height - ringRadius - inset);
+    final ringTopY = ringCenter.dy - ringRadius;
+    final stemPath = _buildStemPath(size, inset, ringTopY);
+
+    if (fillColor != Colors.transparent) {
+      final fillPaint = Paint()
+        ..color = fillColor
+        ..style = PaintingStyle.fill;
+      canvas.drawPath(stemPath, fillPaint);
+      canvas.drawCircle(ringCenter, ringRadius, fillPaint);
+    }
+
+    final strokePaint = Paint()
+      ..color = const Color(0xFF141829)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    canvas.drawPath(stemPath, strokePaint);
+    canvas.drawCircle(ringCenter, ringRadius, strokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _Q1ExclamationPainter oldDelegate) {
+    return oldDelegate.fillColor != fillColor ||
+        oldDelegate.strokeWidth != strokeWidth;
+  }
+}
+
+/// Q6用の輪郭「!」シェイプ（細めの黒枠）
 class _OutlinedExclamationShape extends StatelessWidget {
   final Color fillColor;
   final double width;
@@ -975,7 +1079,7 @@ class _Q5FreeTextView extends StatelessWidget {
   }
 }
 
-/// Q6: Q1と同じ輪郭「!」＋1行入力ピル枠
+/// Q6: 輪郭「!」＋1行入力ピル枠
 class _Q6ShapeView extends StatelessWidget {
   final TextEditingController controller;
   final Color fillColor;
@@ -1001,13 +1105,13 @@ class _Q6ShapeView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             _OutlinedExclamationShape(
               fillColor: fillColor,
               width: 80,
               height: 130,
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 36),
             SizedBox(
               width: 224,
               height: 46,
@@ -1068,7 +1172,7 @@ class _Q7ReasonView extends StatelessWidget {
       onNext: onSubmit,
       content: Center(
         child: Padding(
-          padding: const EdgeInsets.only(top: 16),
+          padding: const EdgeInsets.only(top: 28),
           child: SizedBox(
             width: 232,
             height: 156,
@@ -1125,7 +1229,8 @@ class _DiagnosisResultView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - 40).clamp(0.0, double.infinity),
+              minHeight:
+                  (constraints.maxHeight - 40).clamp(0.0, double.infinity),
             ),
             child: SizedBox(
               width: double.infinity,
@@ -1138,7 +1243,8 @@ class _DiagnosisResultView extends StatelessWidget {
                   Container(
                     width: 260,
                     height: 232,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEBF1FA),
                       borderRadius: BorderRadius.circular(18),
@@ -1178,7 +1284,8 @@ class _DiagnosisResultView extends StatelessWidget {
                                 ),
                                 Expanded(
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
                                     child: Stack(
                                       clipBehavior: Clip.none,
                                       children: [
@@ -1189,38 +1296,30 @@ class _DiagnosisResultView extends StatelessWidget {
                                         ),
                                         Align(
                                           alignment: Alignment(alignX, alignY),
-                                          child: ValueListenableBuilder<TextEditingValue>(
-                                            valueListenable: nicknameController,
-                                            builder: (context, value, _) {
-                                              final label = value.text.trim().isEmpty
-                                                  ? 'あなた'
-                                                  : value.text.trim();
-                                              return Stack(
-                                                clipBehavior: Clip.none,
-                                                alignment: Alignment.center,
-                                                children: [
-                                                  Container(
-                                                    width: 11,
-                                                    height: 11,
-                                                    decoration: const BoxDecoration(
-                                                      color: Color(0xFF1D4ED8),
-                                                      shape: BoxShape.circle,
-                                                    ),
+                                          child: Stack(
+                                            clipBehavior: Clip.none,
+                                            alignment: Alignment.center,
+                                            children: [
+                                              Container(
+                                                width: 11,
+                                                height: 11,
+                                                decoration: const BoxDecoration(
+                                                  color: Color(0xFF1D4ED8),
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                              const Positioned(
+                                                top: 13,
+                                                child: Text(
+                                                  'あなた',
+                                                  style: TextStyle(
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Color(0xFF1E293B),
                                                   ),
-                                                  Positioned(
-                                                    top: 13,
-                                                    child: Text(
-                                                      label,
-                                                      style: const TextStyle(
-                                                        fontSize: 9.5,
-                                                        fontWeight: FontWeight.w700,
-                                                        color: Color(0xFF1E293B),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            },
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
@@ -1230,7 +1329,7 @@ class _DiagnosisResultView extends StatelessWidget {
                                 const SizedBox(
                                   width: 36,
                                   child: Text(
-                                    '論理',
+                                    '直感',
                                     textAlign: TextAlign.right,
                                     style: TextStyle(
                                       fontSize: 10,
@@ -1262,7 +1361,8 @@ class _DiagnosisResultView extends StatelessWidget {
                   const SizedBox(height: 16),
                   Container(
                     width: 260,
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 15),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEBF1FA),
                       borderRadius: BorderRadius.circular(18),
@@ -1549,7 +1649,8 @@ class _FirstPostPreviewView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - 72).clamp(0.0, double.infinity),
+              minHeight:
+                  (constraints.maxHeight - 72).clamp(0.0, double.infinity),
             ),
             child: SizedBox(
               width: double.infinity,
