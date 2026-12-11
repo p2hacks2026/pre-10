@@ -1095,7 +1095,7 @@ class _DiagnosisResultView extends StatelessWidget {
                           height: 16,
                           child: Center(
                             child: Text(
-                              'ひらめき深さ',
+                              'イマジネーション',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
@@ -1112,7 +1112,7 @@ class _DiagnosisResultView extends StatelessWidget {
                                 const SizedBox(
                                   width: 36,
                                   child: Text(
-                                    '現実的',
+                                    '論理',
                                     textAlign: TextAlign.left,
                                     style: TextStyle(
                                       fontSize: 10,
@@ -1175,7 +1175,7 @@ class _DiagnosisResultView extends StatelessWidget {
                                 const SizedBox(
                                   width: 36,
                                   child: Text(
-                                    '抽象的',
+                                    '論理',
                                     textAlign: TextAlign.right,
                                     style: TextStyle(
                                       fontSize: 10,
@@ -1192,7 +1192,7 @@ class _DiagnosisResultView extends StatelessWidget {
                           height: 16,
                           child: Center(
                             child: Text(
-                              'ひらめき浅さ',
+                              'リアル',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,

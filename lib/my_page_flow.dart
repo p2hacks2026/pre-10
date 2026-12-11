@@ -8,7 +8,7 @@ class MyPageScreen extends StatelessWidget {
 
   const MyPageScreen({super.key, required this.store});
 
-    void _openMenuSheet(BuildContext context) {
+  void _openMenuSheet(BuildContext context) {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
@@ -33,7 +33,7 @@ class MyPageScreen extends StatelessWidget {
               height: double.infinity,
               child: Material(
                 color: Colors.white,
-                                elevation: 8,
+                elevation: 8,
                 shadowColor: const Color(0x40000000),
                 borderRadius: const BorderRadius.horizontal(
                   left: Radius.circular(32),
@@ -81,49 +81,7 @@ class MyPageScreen extends StatelessWidget {
     );
   }
 
-  void _showMapPopup(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: AppColors.textDark, width: 1.5),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 16,
-                      backgroundColor: AppColors.placeholderGray,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      store.diagnosis.nickname,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                QuadrantMapCard(position: store.diagnosis.position),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-   @override
+  @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: store,
@@ -162,11 +120,8 @@ class MyPageScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: () => _showMapPopup(context),
-                        child: QuadrantMapCard(
-                          position: store.diagnosis.position,
-                        ),
+                      QuadrantMapCard(
+                        position: store.diagnosis.position,
                       ),
                     ],
                   ),
@@ -179,15 +134,14 @@ class MyPageScreen extends StatelessWidget {
                   itemCount: store.posts.length,
                   itemBuilder: (context, index) {
                     final post = store.posts[index] as PostItem;
-                      return InkWell(
-                        onTap: () => Navigator.push(
-                          context,
-                           MaterialPageRoute(
-                            builder: (_) => MyPostDetailScreen(store: store, post: post),
-                            ),
-                           ),
-                  child: Container(
-                      // ここから下は元のまま(
+                    return InkWell(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              MyPostDetailScreen(store: store, post: post),
+                        ),
+                      ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: const BoxDecoration(
@@ -236,8 +190,7 @@ class MyPageScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                  ),
-                  );
+                    );
                   },
                 ),
               ),
