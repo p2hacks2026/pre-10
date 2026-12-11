@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'user_profile_service.dart';
 
@@ -104,6 +105,7 @@ class PostComment {
 class PostItem {
   final String id;
   String authorName;
+  String? authorAvatarUrl; // 投稿者のアイコン画像
   final String promptTitle;
   final String discoveryText;
   final bool isSymbolPost;
@@ -125,6 +127,7 @@ class PostItem {
   PostItem({
     required this.id,
     required this.authorName,
+    this.authorAvatarUrl,
     required this.promptTitle,
     required this.discoveryText,
     this.isSymbolPost = false,
@@ -162,7 +165,17 @@ class PostItem {
 class AppStore extends ChangeNotifier {
   final DiagnosisState diagnosis = DiagnosisState();
 
-  final List everyoneAnswers = [];
+  /// 自分のアイコン画像
+  String? avatarUrl;
+
+  /// 診断の最後の回答から作る投稿のお題（diagnosis_flow.dart と同じ文字列）
+  static const String firstPostTitle = '「！」この形、何に見える？';
+
+  /// 「みんなの回答」に出す投稿
+  List<PostItem> get firstAnswers => posts
+      .cast<PostItem>()
+      .where((p) => p.promptTitle == firstPostTitle)
+      .toList();
 
   final List posts = [];
 
@@ -181,11 +194,13 @@ class AppStore extends ChangeNotifier {
 
     final data = await _service.fetchUserData().timeout(_timeout);
 
-    // 前に読み込んだ自分の投稿は一度消す
-    posts.removeWhere((p) => (p as PostItem).isMine);
+    // 前に読み込んだ投稿は一度消す
+    posts.clear();
 
     final nickname = (data?['nickname'] as String?)?.trim() ?? '';
     diagnosis.nickname = nickname.isEmpty ? 'あなた' : nickname;
+
+    avatarUrl = data?['avatarUrl'] as String?;
 
     final saved = data?['diagnosis'];
     if (saved is Map) {
@@ -214,10 +229,100 @@ class AppStore extends ChangeNotifier {
       ]);
     }
 
+    await _loadOthersPosts();
     _applyReactions(data);
 
     notifyListeners();
+    // まだ公開していない自分の投稿も公開する（完了は待たない）
+    _publishMyPosts();
     return saved is Map;
+  }
+
+  // 他の人の投稿を読み込んで、新しい順に並べる。
+  // 失敗しても、自分の投稿は使えるようにする
+  Future<void> _loadOthersPosts() async {
+    try {
+      final others = await _service.fetchOthersPosts().timeout(_timeout);
+      for (final entry in others.entries) {
+        posts.add(_postFromMap(entry.key, entry.value, isMine: false));
+      }
+      posts.sort((a, b) => (b as PostItem).id.compareTo((a as PostItem).id));
+    } catch (e) {
+      debugPrint('みんなの投稿を読み込めませんでした: $e');
+      onSyncError?.call('みんなの投稿を読み込めませんでした');
+    }
+  }
+
+  /// 他の人の投稿を読み直す（自分がつけた「！」とコメントは残す）
+  Future<void> refreshOthersPosts() async {
+    if (!_service.isLoggedIn) return;
+    try {
+      final others = await _service.fetchOthersPosts().timeout(_timeout);
+      final old = {
+        for (final p in posts.cast<PostItem>())
+          if (!p.isMine) p.id: p,
+      };
+      posts.removeWhere((p) => !(p as PostItem).isMine);
+      for (final entry in others.entries) {
+        final post = _postFromMap(entry.key, entry.value, isMine: false);
+        final before = old[entry.key];
+        if (before != null) {
+          post.isExclaimed = before.isExclaimed;
+          post.isCollected = before.isCollected;
+          if (before.isExclaimed) post.exclamationCount += 1;
+          post.comments.addAll(before.comments);
+          post.commentCount = post.comments.length;
+        }
+        posts.add(post);
+      }
+      posts.sort((a, b) => (b as PostItem).id.compareTo((a as PostItem).id));
+      notifyListeners();
+    } catch (e) {
+      debugPrint('みんなの投稿を更新できませんでした: $e');
+    }
+  }
+
+  // 他の人に見せる内容（自分の反応やコメントは含めない）
+  Map<String, dynamic> _sharedData(PostItem post) => {
+        'authorName': post.authorName,
+        'authorAvatarUrl': post.authorAvatarUrl,
+        'promptTitle': post.promptTitle,
+        'discoveryText': post.discoveryText,
+        'isSymbolPost': post.isSymbolPost,
+        'symbolText': post.symbolText,
+        'imageUrl': post.imageUrl,
+        'imageAspect': post.imageAspect,
+        'focusX': post.focusX,
+        'focusY': post.focusY,
+        'focusNote': post.focusNote,
+        'exclamationCount': post.exclamationCount,
+      };
+
+  // 公開に失敗しても自分の投稿は保存済み。次のログイン時にもう一度公開する
+  Future<void> _publish(PostItem post) async {
+    if (!_service.isLoggedIn) return;
+    try {
+      await _service
+          .publishPost(post.id, _sharedData(post))
+          .timeout(_timeout);
+    } catch (e) {
+      debugPrint('投稿を公開できませんでした: $e');
+    }
+  }
+
+  Future<void> _publishMyPosts() async {
+    for (final post in posts.cast<PostItem>().where((p) => p.isMine).toList()) {
+      await _publish(post);
+    }
+  }
+
+  Future<void> _unpublish(String id) async {
+    try {
+      await _service.unpublishPost(id);
+    } on FirebaseException catch (e) {
+      // 権限の設定前は公開もできていないので、そのまま削除を進める
+      if (e.code != 'permission-denied') rethrow;
+    }
   }
 
   // 保存しておいた「！」とコメントを、他の人の投稿に反映する
@@ -244,16 +349,6 @@ class AppStore extends ChangeNotifier {
           if (!exists) post.comments.add(comment);
         }
         post.commentCount = post.comments.length;
-      }
-    }
-
-    final answerReactions = data?['answerReactions'];
-    if (answerReactions is Map) {
-      for (var i = 0; i < everyoneAnswers.length; i++) {
-        final exclaimed = answerReactions['$i'] as bool?;
-        if (exclaimed != null) {
-          (everyoneAnswers[i] as AnswerItem).isExclaimed = exclaimed;
-        }
       }
     }
   }
@@ -323,7 +418,10 @@ class AppStore extends ChangeNotifier {
   /// 自分の投稿を削除する。成功したら true
   Future<bool> deletePost(String id) async {
     final ok = await _sync(
-      () => _service.deletePost(id),
+      () async {
+        await _unpublish(id);
+        await _service.deletePost(id);
+      },
       '投稿を削除できませんでした',
     );
     if (ok) {
@@ -374,7 +472,7 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> _savePost(PostItem post) async {
-    await _sync(
+    final ok = await _sync(
       () => _service.savePost(post.id, {
         'promptTitle': post.promptTitle,
         'discoveryText': post.discoveryText,
@@ -394,16 +492,24 @@ class AppStore extends ChangeNotifier {
       }),
       '投稿を保存できませんでした',
     );
+    if (ok) await _publish(post);
   }
 
-  PostItem _postFromMap(String id, Map<String, dynamic> map) {
+  PostItem _postFromMap(
+    String id,
+    Map<String, dynamic> map, {
+    bool isMine = true,
+  }) {
     final comments = [
       for (final c in (map['comments'] as List? ?? []))
         PostComment.fromMap(Map<String, dynamic>.from(c as Map)),
     ];
     return PostItem(
       id: id,
-      authorName: diagnosis.nickname,
+      authorName:
+          isMine ? diagnosis.nickname : map['authorName'] as String? ?? '',
+      authorAvatarUrl:
+          isMine ? avatarUrl : map['authorAvatarUrl'] as String?,
       promptTitle: map['promptTitle'] as String? ?? '',
       discoveryText: map['discoveryText'] as String? ?? '',
       isSymbolPost: map['isSymbolPost'] as bool? ?? false,
@@ -417,7 +523,7 @@ class AppStore extends ChangeNotifier {
       commentCount: comments.length,
       isExclaimed: map['isExclaimed'] as bool? ?? false,
       isCollected: map['isCollected'] as bool? ?? false,
-      isMine: true,
+      isMine: isMine,
       comments: comments,
     );
   }
@@ -431,17 +537,18 @@ class AppStore extends ChangeNotifier {
         if (post.isMine) post.authorName = trimmed;
       }
       notifyListeners();
+      _publishMyPosts();
     }
   }
 
-  void toggleAnswerExclamation(int index) {
-    final item = everyoneAnswers[index] as AnswerItem;
-    item.isExclaimed = !item.isExclaimed;
+  /// アイコン画像を変えたら、自分の投稿にも反映する
+  void updateAvatar(String? url) {
+    avatarUrl = url;
+    for (final post in posts.cast<PostItem>()) {
+      if (post.isMine) post.authorAvatarUrl = url;
+    }
     notifyListeners();
-    _sync(
-      () => _service.saveAnswerReaction(index, item.isExclaimed),
-      '「！」を保存できませんでした',
-    );
+    _publishMyPosts();
   }
 
   void togglePostExclamation(String id) {
@@ -470,6 +577,7 @@ class AppStore extends ChangeNotifier {
     final post = PostItem(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       authorName: diagnosis.nickname,
+      authorAvatarUrl: avatarUrl,
       promptTitle: promptTitle,
       discoveryText: discoveryText,
       isSymbolPost: isSymbolPost,

@@ -10,6 +10,24 @@ ImageProvider? postImageOf(PostItem post) {
   return null;
 }
 
+/// 投稿者のアイコン（画像がなければグレーの丸）
+class AuthorAvatar extends StatelessWidget {
+  final String? url;
+  final double radius;
+
+  const AuthorAvatar({super.key, required this.url, required this.radius});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasImage = url != null && url!.isNotEmpty;
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.placeholderGray,
+      backgroundImage: hasImage ? NetworkImage(url!) : null,
+    );
+  }
+}
+
 /// 写真の上に置く「！」。どんな色の写真でも見えるように白い丸を敷く
 class ExclamationMarker extends StatelessWidget {
   static const double size = 36;

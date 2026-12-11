@@ -45,7 +45,11 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                     child: Padding(
                       padding: EdgeInsets.only(right: idx < 2 ? 8 : 0),
                       child: GestureDetector(
-                        onTap: () => setState(() => _tabIndex = idx),
+                        onTap: () {
+                          setState(() => _tabIndex = idx);
+                          // タブを押すたびに、みんなの投稿を読み直す
+                          widget.store.refreshOthersPosts();
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
                           decoration: BoxDecoration(
@@ -93,7 +97,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
   }
 
   Widget _buildEveryoneTab() {
-    final answers = widget.store.everyoneAnswers;
+    final answers = widget.store.firstAnswers;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -162,7 +166,9 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
         ),
         const SizedBox(height: 16),
         ...List.generate(answers.length, (i) {
-          final item = answers[i] as AnswerItem;
+          final item = answers[i];
+          // 理由が未入力の投稿には、決まり文句が入っている
+          final hasReason = item.focusNote != 'ここに目をつけて発想したよ！';
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -172,34 +178,32 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
             ),
             child: Row(
               children: [
-                const CircleAvatar(
-                  radius: 16,
-                  backgroundColor: AppColors.placeholderGray,
-                ),
+                AuthorAvatar(url: item.authorAvatarUrl, radius: 16),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.text,
+                        item.discoveryText,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
                       ),
-                      Text(
-                        '理由:${item.reason}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textMuted,
+                      if (hasReason)
+                        Text(
+                          '理由:${item.focusNote}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => widget.store.toggleAnswerExclamation(i),
+                  onTap: () => widget.store.togglePostExclamation(item.id),
                   child: Container(
                     width: 28,
                     height: 28,
@@ -478,10 +482,7 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                radius: 17,
-                backgroundColor: AppColors.placeholderGray,
-              ),
+              AuthorAvatar(url: post.authorAvatarUrl, radius: 17),
               const SizedBox(width: 10),
               Text(
                 post.authorName,
