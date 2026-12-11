@@ -73,6 +73,8 @@ class PostItem {
   final String authorName;
   final String promptTitle;
   final String discoveryText;
+  final bool isSymbolPost;
+  final String? symbolText;
   final Color cardColor;
   final double focusX;
   final double focusY;
@@ -88,6 +90,8 @@ class PostItem {
     required this.authorName,
     required this.promptTitle,
     required this.discoveryText,
+    this.isSymbolPost = false,
+    this.symbolText,
     this.cardColor = AppColors.placeholderGray,
     this.focusX = 0.62,
     this.focusY = 0.36,
@@ -182,6 +186,8 @@ class AppStore extends ChangeNotifier {
   void addPost({
     required String promptTitle,
     required String discoveryText,
+    bool isSymbolPost = false,
+    String? symbolText,
     double focusX = 0.5,
     double focusY = 0.5,
   }) {
@@ -192,6 +198,8 @@ class AppStore extends ChangeNotifier {
         authorName: diagnosis.nickname,
         promptTitle: promptTitle,
         discoveryText: discoveryText,
+        isSymbolPost: isSymbolPost,
+        symbolText: symbolText,
         focusX: focusX,
         focusY: focusY,
         exclamationCount: 1,
