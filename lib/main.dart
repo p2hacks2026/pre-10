@@ -102,7 +102,10 @@ class _AppRootFlowState extends State<AppRootFlow> {
             index: _bottomTabIndex,
             children: [
               HomeFeedScreen(store: _store),
-              CreatePostScreen(store: _store),
+              CreatePostScreen(
+                store: _store,
+                onBackToHome: () => setState(() => _bottomTabIndex = 0),
+              ),
               MyPageScreen(store: _store),
             ],
           ),
@@ -127,7 +130,7 @@ class _CustomBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'icon': Icons.home_outlined, 'label': '　ホーム　'},
+      {'icon': Icons.home_outlined, 'label': ' ホーム '},
       {'icon': Icons.add_circle_outline, 'label': ' 投稿 '},
       {'icon': Icons.person_outline, 'label': 'マイページ'},
     ];

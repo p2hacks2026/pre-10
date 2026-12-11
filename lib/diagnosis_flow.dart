@@ -224,7 +224,6 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               y: 0.45,
               baseX: -0.25,
               baseY: 0.45,
-              typeTitle: 'ひらめき深掘りタイプ',
               summaryComment: 'あなたの回答から発想の傾向をまとめました。',
               usedAi: false,
             );
@@ -1176,7 +1175,7 @@ class _DiagnosisResultView extends StatelessWidget {
                                 const SizedBox(
                                   width: 36,
                                   child: Text(
-                                    '論理',
+                                    '直感',
                                     textAlign: TextAlign.right,
                                     style: TextStyle(
                                       fontSize: 10,

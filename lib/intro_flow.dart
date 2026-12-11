@@ -187,7 +187,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               _buildSlide(
                 index: 0,
-                title: 'まずは、\n自分の発想をしろう！',
+                title: 'まずは、\n自分の発想を知ろう！',
                 subtitle: '「！」についての質問に答えて、\nあなたのiタイプを診断。',
                 imagePath: 'assets/images/onboard_1.png',
                 bottomText: '発想マップから、自分の考え方の\n特徴に気がつけるよ！',

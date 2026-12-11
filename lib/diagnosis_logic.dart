@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// 診断の回答データ（既存の DiagnosisAnswers がある場合はそちらに揃えてください）
+/// 診断の回答データ
 class DiagnosisAnswers {
   final int? q1ColorIndex;
   final String? q2Emotion;
@@ -26,13 +26,11 @@ class AiDiagnosisAdjustment {
   /// Q1〜Q5のベース座標に対する補正値（例: -0.3 〜 +0.3）
   final double deltaX;
   final double deltaY;
-  final String? typeTitle;
   final String? summaryComment;
 
   const AiDiagnosisAdjustment({
     this.deltaX = 0.0,
     this.deltaY = 0.0,
-    this.typeTitle,
     this.summaryComment,
   });
 }
@@ -44,7 +42,6 @@ class DiagnosisOutcome {
   final double y;
   final double baseX;
   final double baseY;
-  final String typeTitle;
   final String summaryComment;
   final bool usedAi;
 
@@ -53,7 +50,6 @@ class DiagnosisOutcome {
     required this.y,
     required this.baseX,
     required this.baseY,
-    required this.typeTitle,
     required this.summaryComment,
     required this.usedAi,
   });
@@ -115,7 +111,6 @@ class DiagnosisLogic {
     }
 
     // Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」（自由記述）
-    // 記述量・広がり感で軽く補正（メインの解釈は aiAnalyzer 側で行う想定）
     final q5Text = (answers.q5Frequency ?? '').trim();
     if (q5Text.isNotEmpty) {
       rawY += 0.10;
@@ -168,9 +163,6 @@ class DiagnosisLogic {
             y: finalY,
             baseX: base.x,
             baseY: base.y,
-            typeTitle: (ai.typeTitle != null && ai.typeTitle!.trim().isNotEmpty)
-                ? ai.typeTitle!.trim()
-                : _defaultTypeTitle(finalX, finalY),
             summaryComment:
                 (ai.summaryComment != null && ai.summaryComment!.trim().isNotEmpty)
                     ? ai.summaryComment!.trim()
@@ -189,7 +181,6 @@ class DiagnosisLogic {
       y: base.y,
       baseX: base.x,
       baseY: base.y,
-      typeTitle: _defaultTypeTitle(base.x, base.y),
       summaryComment: _defaultComment(answers),
       usedAi: false,
     );
@@ -211,13 +202,6 @@ class DiagnosisLogic {
   }
 
   static double _clampCoord(double value) => value.clamp(-1.0, 1.0).toDouble();
-
-  static String _defaultTypeTitle(double x, double y) {
-    if (x >= 0 && y >= 0) return 'ひらめき拡張タイプ';
-    if (x < 0 && y >= 0) return '共感・背景探究タイプ';
-    if (x < 0 && y < 0) return '構造・根拠分析タイプ';
-    return '瞬発インパクトタイプ';
-  }
 
   static String _defaultComment(DiagnosisAnswers answers) {
     final q5 = (answers.q5Frequency ?? '').trim();
