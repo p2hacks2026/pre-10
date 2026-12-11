@@ -121,42 +121,9 @@ class PostItem {
 class AppStore extends ChangeNotifier {
   final DiagnosisState diagnosis = DiagnosisState();
 
-  final List everyoneAnswers = [
-    AnswerItem(text: 'お団子みたい！', reason: 'お腹空いてるからかな', isExclaimed: false),
-    AnswerItem(text: '逆立ちしてる人！', reason: 'なんとなく', isExclaimed: true),
-    AnswerItem(text: 'ボウリングのピン！', reason: '倒れそうだから', isExclaimed: false),
-    AnswerItem(text: 'しずくが落ちる瞬間！', reason: '下の丸が水たまりっぽい', isExclaimed: false),
-  ];
+  final List everyoneAnswers = [];
 
-  final List posts = [
-    PostItem(
-      id: '1',
-      authorName: 'あなた',
-      promptTitle: 'この形何に見える？',
-      discoveryText: 'お花に見えた！',
-      focusX: 0.65,
-      focusY: 0.35,
-      focusNote: '上の丸と下の縦線が花と茎みたいに見えた！',
-      exclamationCount: 21,
-      commentCount: 2,
-      isExclaimed: true,
-      isCollected: true,
-    ),
-    PostItem(
-      id: '2',
-      authorName: 'そら',
-      promptTitle: 'この雲何に見える？',
-      discoveryText: '空を泳ぐクジラに見えた！',
-      cardColor: const Color(0xFFE2E8F0),
-      focusX: 0.38,
-      focusY: 0.52,
-      focusNote: 'ふくらんだお腹のカーブがクジラっぽかった！',
-      exclamationCount: 14,
-      commentCount: 2,
-      isExclaimed: false,
-      isCollected: false,
-    ),
-  ];
+  final List posts = [];
 
   void updateNickname(String newName) {
     final trimmed = newName.trim();
