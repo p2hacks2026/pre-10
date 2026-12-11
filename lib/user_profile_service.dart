@@ -164,6 +164,27 @@ class UserProfileService {
     }, SetOptions(merge: true));
   }
 
+  // 投稿写真の保存場所
+  Reference _postImageRef(String uid, String postId) =>
+      _storage.ref().child('users/$uid/posts/$postId.jpg');
+
+  /// 投稿写真を Storage にアップロードし、URL を返す
+  Future<String?> uploadPostImage(String postId, Uint8List bytes) async {
+    final uid = _uid;
+    if (uid == null) return null;
+
+    final ref = _postImageRef(uid, postId);
+    await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
+    return ref.getDownloadURL();
+  }
+
+  /// 投稿写真を削除する
+  Future<void> deletePostImage(String postId) async {
+    final uid = _uid;
+    if (uid == null) return;
+    await _postImageRef(uid, postId).delete();
+  }
+
   /// 画像のバイト列（Web / モバイル共通）を Storage にアップロードし、URL を返す
   Future<String?> uploadAvatarBytes(Uint8List bytes) async {
     final uid = _uid;

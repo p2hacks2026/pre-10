@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 import 'common_widgets.dart';
 import 'my_page_details.dart';
+import 'post_photo.dart';
 import 'user_profile_service.dart';
 
 import 'dart:typed_data';
@@ -202,11 +203,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                         ),
                         child: Row(
                           children: [
-                            Container(
-                              width: 64,
-                              height: 52,
-                              color: AppColors.placeholderGray,
-                            ),
+                            PostThumbnail(post: post, width: 64, height: 52),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -303,11 +300,7 @@ class MyEncyclopediaScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        width: 68,
-                        height: 54,
-                        color: AppColors.placeholderGray,
-                      ),
+                      PostThumbnail(post: item, width: 68, height: 54),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(

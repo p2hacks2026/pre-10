@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'models.dart';
+import 'post_photo.dart';
 
 /// マイページから開く、自分の投稿の詳細画面
 /// 最初に投稿カードが表示され、下にスクロールするとコメントが読める
@@ -160,9 +161,11 @@ class MyPostDetailScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          // 写真エリア（写真の保存に対応するまでは、お題を表示）
+          // 写真エリア（写真がない投稿は、お題を表示）
           Expanded(
-            child: Container(
+            child: postImageOf(post) != null
+                ? StampedPhoto(post: post)
+                : Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               alignment: Alignment.center,
