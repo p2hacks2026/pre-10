@@ -86,7 +86,7 @@ class SplashScreen extends StatelessWidget {
                           Padding(
                             padding: EdgeInsets.only(left: 52),
                             child: Text(
-                              '自分の「i」と、',
+                              '自分の「i」と',
                               style: TextStyle(
                                 fontSize: 21,
                                 fontWeight: FontWeight.w800,
