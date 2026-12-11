@@ -383,12 +383,10 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # End of https://www.toptal.com/developers/gitignore/api/python,unity,node
-<<<<<<< HEAD
+
 # Widget Preview related
 .widget_preview/
-=======
 
 .dart_tool/
 .idea/
 android/local.properties
->>>>>>> origin/develop

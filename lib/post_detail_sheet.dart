@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'models.dart';
+import 'post_photo.dart';
 
 class PostDetailSheet extends StatefulWidget {
   final AppStore store;
@@ -34,6 +35,8 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
     return AnimatedBuilder(
       animation: widget.store,
       builder: (context, _) {
+        final myPosts =
+            widget.store.posts.cast<PostItem>().where((p) => p.isMine).toList();
         PostItem post = widget.store.posts.first as PostItem;
         for (final item in widget.store.posts) {
           final p = item as PostItem;
@@ -87,7 +90,10 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    LayoutBuilder(
+                    if (postImageOf(post) != null)
+                      SizedBox(height: 230, child: StampedPhoto(post: post))
+                    else
+                      LayoutBuilder(
                       builder: (context, constraints) {
                         const double boxHeight = 230;
                         const double markerSize = 40;
