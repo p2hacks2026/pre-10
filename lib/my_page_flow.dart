@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'models.dart';
 import 'common_widgets.dart';
 import 'my_page_details.dart';
+import 'user_profile_service.dart';
 
 class MyPageScreen extends StatelessWidget {
   final AppStore store;
@@ -18,10 +20,7 @@ class MyPageScreen extends StatelessWidget {
       pageBuilder: (ctx, animation, secondaryAnimation) {
         void open(Widget screen) {
           Navigator.pop(ctx);
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => screen),
-          );
+          Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
         }
 
         return Align(
@@ -46,7 +45,10 @@ class MyPageScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(8),
                         child: IconButton(
-                          icon: const Icon(Icons.menu, color: AppColors.textDark),
+                          icon: const Icon(
+                            Icons.menu,
+                            color: AppColors.textDark,
+                          ),
                           onPressed: () => Navigator.pop(ctx),
                         ),
                       ),
@@ -83,9 +85,11 @@ class MyPageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: store,
+    return ListenableBuilder(
+      listenable: store,
       builder: (context, _) {
+        final nickname = store.diagnosis.nickname;
+
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
@@ -113,16 +117,16 @@ class MyPageScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        store.diagnosis.nickname,
+                        //store.diagnosis.nickname,
+                        nickname.isEmpty ? 'ゲスト' : nickname,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      QuadrantMapCard(
-                        position: store.diagnosis.position,
-                      ),
+                      QuadrantMapCard(position: store.diagnosis.position),
                     ],
                   ),
                 ),
@@ -316,8 +320,7 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
   @override
   void initState() {
     super.initState();
-    _controller =
-        TextEditingController(text: widget.store.diagnosis.nickname);
+    _controller = TextEditingController(text: widget.store.diagnosis.nickname);
   }
 
   @override
@@ -369,8 +372,17 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
             const SizedBox(height: 28),
             PrimaryPillButton(
               label: '変更する',
-              onPressed: () {
-                widget.store.updateNickname(_controller.text);
+              onPressed: () async {
+                final newName = _controller.text.trim();
+                if (newName.isEmpty) return;
+
+                //ローカルの AppStore を更新（診断結果や画面に即時反映）
+                widget.store.updateNickname(newName);
+                //Firestore にもニックネームを保存
+                await UserProfileService().saveProfile(nickname: newName);
+
+                // 3. 画面がまだ表示中なら前の画面に戻る
+                if (!context.mounted) return;
                 Navigator.pop(context);
               },
             ),
