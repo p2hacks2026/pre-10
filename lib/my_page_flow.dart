@@ -423,6 +423,7 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
         nickname: nickname,
         avatarUrl: avatarUrl,
       );
+      widget.store.updateAvatar(avatarUrl);
 
       if (!mounted) return;
       Navigator.pop(context);

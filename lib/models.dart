@@ -105,6 +105,7 @@ class PostComment {
 class PostItem {
   final String id;
   String authorName;
+  String? authorAvatarUrl; // 投稿者のアイコン画像
   final String promptTitle;
   final String discoveryText;
   final bool isSymbolPost;
@@ -126,6 +127,7 @@ class PostItem {
   PostItem({
     required this.id,
     required this.authorName,
+    this.authorAvatarUrl,
     required this.promptTitle,
     required this.discoveryText,
     this.isSymbolPost = false,
@@ -163,7 +165,17 @@ class PostItem {
 class AppStore extends ChangeNotifier {
   final DiagnosisState diagnosis = DiagnosisState();
 
-  final List everyoneAnswers = [];
+  /// 自分のアイコン画像
+  String? avatarUrl;
+
+  /// 診断の最後の回答から作る投稿のお題（diagnosis_flow.dart と同じ文字列）
+  static const String firstPostTitle = '「！」この形、何に見える？';
+
+  /// 「みんなの回答」に出す投稿
+  List<PostItem> get firstAnswers => posts
+      .cast<PostItem>()
+      .where((p) => p.promptTitle == firstPostTitle)
+      .toList();
 
   final List posts = [];
 
@@ -187,6 +199,8 @@ class AppStore extends ChangeNotifier {
 
     final nickname = (data?['nickname'] as String?)?.trim() ?? '';
     diagnosis.nickname = nickname.isEmpty ? 'あなた' : nickname;
+
+    avatarUrl = data?['avatarUrl'] as String?;
 
     final saved = data?['diagnosis'];
     if (saved is Map) {
@@ -239,9 +253,39 @@ class AppStore extends ChangeNotifier {
     }
   }
 
+  /// 他の人の投稿を読み直す（自分がつけた「！」とコメントは残す）
+  Future<void> refreshOthersPosts() async {
+    if (!_service.isLoggedIn) return;
+    try {
+      final others = await _service.fetchOthersPosts().timeout(_timeout);
+      final old = {
+        for (final p in posts.cast<PostItem>())
+          if (!p.isMine) p.id: p,
+      };
+      posts.removeWhere((p) => !(p as PostItem).isMine);
+      for (final entry in others.entries) {
+        final post = _postFromMap(entry.key, entry.value, isMine: false);
+        final before = old[entry.key];
+        if (before != null) {
+          post.isExclaimed = before.isExclaimed;
+          post.isCollected = before.isCollected;
+          if (before.isExclaimed) post.exclamationCount += 1;
+          post.comments.addAll(before.comments);
+          post.commentCount = post.comments.length;
+        }
+        posts.add(post);
+      }
+      posts.sort((a, b) => (b as PostItem).id.compareTo((a as PostItem).id));
+      notifyListeners();
+    } catch (e) {
+      debugPrint('みんなの投稿を更新できませんでした: $e');
+    }
+  }
+
   // 他の人に見せる内容（自分の反応やコメントは含めない）
   Map<String, dynamic> _sharedData(PostItem post) => {
         'authorName': post.authorName,
+        'authorAvatarUrl': post.authorAvatarUrl,
         'promptTitle': post.promptTitle,
         'discoveryText': post.discoveryText,
         'isSymbolPost': post.isSymbolPost,
@@ -305,16 +349,6 @@ class AppStore extends ChangeNotifier {
           if (!exists) post.comments.add(comment);
         }
         post.commentCount = post.comments.length;
-      }
-    }
-
-    final answerReactions = data?['answerReactions'];
-    if (answerReactions is Map) {
-      for (var i = 0; i < everyoneAnswers.length; i++) {
-        final exclaimed = answerReactions['$i'] as bool?;
-        if (exclaimed != null) {
-          (everyoneAnswers[i] as AnswerItem).isExclaimed = exclaimed;
-        }
       }
     }
   }
@@ -474,6 +508,8 @@ class AppStore extends ChangeNotifier {
       id: id,
       authorName:
           isMine ? diagnosis.nickname : map['authorName'] as String? ?? '',
+      authorAvatarUrl:
+          isMine ? avatarUrl : map['authorAvatarUrl'] as String?,
       promptTitle: map['promptTitle'] as String? ?? '',
       discoveryText: map['discoveryText'] as String? ?? '',
       isSymbolPost: map['isSymbolPost'] as bool? ?? false,
@@ -505,14 +541,14 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  void toggleAnswerExclamation(int index) {
-    final item = everyoneAnswers[index] as AnswerItem;
-    item.isExclaimed = !item.isExclaimed;
+  /// アイコン画像を変えたら、自分の投稿にも反映する
+  void updateAvatar(String? url) {
+    avatarUrl = url;
+    for (final post in posts.cast<PostItem>()) {
+      if (post.isMine) post.authorAvatarUrl = url;
+    }
     notifyListeners();
-    _sync(
-      () => _service.saveAnswerReaction(index, item.isExclaimed),
-      '「！」を保存できませんでした',
-    );
+    _publishMyPosts();
   }
 
   void togglePostExclamation(String id) {
@@ -541,6 +577,7 @@ class AppStore extends ChangeNotifier {
     final post = PostItem(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       authorName: diagnosis.nickname,
+      authorAvatarUrl: avatarUrl,
       promptTitle: promptTitle,
       discoveryText: discoveryText,
       isSymbolPost: isSymbolPost,

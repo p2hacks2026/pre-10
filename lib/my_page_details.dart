@@ -134,10 +134,7 @@ class MyPostDetailScreen extends StatelessWidget {
           // アイコン＋ユーザー名
           Row(
             children: [
-              const CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.placeholderGray,
-              ),
+              AuthorAvatar(url: post.authorAvatarUrl, radius: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
