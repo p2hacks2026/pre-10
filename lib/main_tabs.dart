@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'models.dart';
 import 'common_widgets.dart';
 import 'post_detail_sheet.dart';
+import 'post_photo.dart';
 
 class HomeFeedScreen extends StatefulWidget {
   final AppStore store;
@@ -452,6 +456,8 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
         post.symbolText != null &&
         post.symbolText!.trim().isNotEmpty;
 
+    final image = postImageOf(post);
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(16),
@@ -515,7 +521,14 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
                       color: hasSymbol ? Colors.transparent : post.cardColor,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: hasSymbol
+                    child: image != null
+                        ? Image(
+                            image: image,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.contain,
+                          )
+                        : hasSymbol
                         ? Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -717,7 +730,9 @@ class CreatePostScreen extends StatefulWidget {
 
 class _CreatePostScreenState extends State<CreatePostScreen> {
   int _mode = 0;
-  int _selectedPhotoIndex = 0;
+  Uint8List? _photoBytes; // フォルダから選んだ写真
+  double _photoAspect = 1; // 写真の横÷縦
+  final ImagePicker _picker = ImagePicker();
   Offset? _stampOffset;
   bool _isDraggingStamp = false;
   bool _isDraggingFromBanner = false;
@@ -734,6 +749,40 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     super.dispose();
   }
 
+  // PCのフォルダ（スマホでは写真ライブラリ）を開いて、写真を1枚選ぶ
+  Future<void> _pickPhoto() async {
+    final picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 800,
+    );
+    if (picked == null) return; // 選ばずに閉じた場合
+
+    final bytes = await picked.readAsBytes();
+    final double aspect;
+    try {
+      final image = await decodeImageFromList(bytes);
+      aspect = image.width / image.height;
+      image.dispose();
+    } catch (e) {
+      debugPrint('Image error: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('この画像は使えません。JPEGかPNGを選んでください')),
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _photoBytes = bytes;
+      _photoAspect = aspect;
+      _stampOffset = null;
+      _isDraggingStamp = false;
+      _isDraggingFromBanner = false;
+      _mode = 3;
+    });
+  }
+
   void _submitPost({required bool isSymbol}) {
     final rawSymbol = _symbolController.text.trim();
     final symbolValue = rawSymbol.isEmpty ? '∞' : rawSymbol;
@@ -743,16 +792,16 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         : _discoveryController.text.trim();
     final prompt = isSymbol
         ? '「$symbolValue」何に見える？'
-        : '写真で見つけた発見 #${_selectedPhotoIndex + 1}';
+        : '写真で見つけた発見';
 
     final boxW = _photoBoxSize.width > 0 ? _photoBoxSize.width : 310.0;
     final boxH = _photoBoxSize.height > 0 ? _photoBoxSize.height : 250.0;
     final fx = _stampOffset == null
         ? 0.5
-        : (_stampOffset!.dx / boxW).clamp(0.1, 0.9);
+        : (_stampOffset!.dx / boxW).clamp(0.0, 1.0);
     final fy = _stampOffset == null
         ? 0.5
-        : (_stampOffset!.dy / boxH).clamp(0.1, 0.9);
+        : (_stampOffset!.dy / boxH).clamp(0.0, 1.0);
 
     widget.store.addPost(
       promptTitle: prompt,
@@ -761,6 +810,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       symbolText: isSymbol ? symbolValue : null,
       focusX: fx,
       focusY: fy,
+      imageBytes: isSymbol ? null : _photoBytes,
+      imageAspect: isSymbol ? 1 : _photoAspect,
     );
     setState(() {
       _mode = 4;
@@ -804,10 +855,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   subtitle: 'お気に入りの写真や\n最近の一枚を使おう！',
                   onTap: () {
                     _discoveryController.clear();
-                    _stampOffset = null;
-                    _isDraggingStamp = false;
-                    _isDraggingFromBanner = false;
-                    setState(() => _mode = 2);
+                    _pickPhoto();
                   },
                 ),
               ],
@@ -870,56 +918,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       );
     }
 
-    if (_mode == 2) {
-      return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.chevron_left, color: AppColors.textDark),
-            onPressed: () => setState(() => _mode = 0),
-          ),
-          title: const Text(
-            '最近の項目 ⌄',
-            style: TextStyle(color: AppColors.textDark, fontSize: 14),
-          ),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: GridView.builder(
-            itemCount: 9,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 4,
-              mainAxisSpacing: 4,
-            ),
-            itemBuilder: (context, idx) {
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedPhotoIndex = idx;
-                    _stampOffset = null;
-                    _isDraggingStamp = false;
-                    _isDraggingFromBanner = false;
-                    _mode = 3;
-                  });
-                },
-                child: Container(
-                  color: AppColors.placeholderGray,
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.photo_outlined,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-    }
-
     if (_mode == 3) {
       void updateFromGlobalPosition(Offset globalPos) {
         final renderBox =
@@ -967,7 +965,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.chevron_left, color: AppColors.textDark),
-            onPressed: () => setState(() => _mode = 2),
+            onPressed: () => setState(() => _mode = 0),
           ),
         ),
         body: SingleChildScrollView(
@@ -975,67 +973,77 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  const boxHeight = 250.0;
-                  _photoBoxSize = Size(constraints.maxWidth, boxHeight);
-
-                  return Container(
-                    key: _photoBoxKey,
-                    height: boxHeight,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.placeholderGray,
-                      borderRadius: BorderRadius.circular(14),
+              Container(
+                height: 250,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.placeholderGray,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Stack(
+                  children: [
+                    Center(
+                      // 写真と同じ大きさの枠。「！」の位置は写真が基準
+                      child: AspectRatio(
+                        aspectRatio: _photoAspect,
+                        child: GestureDetector(
+                          key: _photoBoxKey,
+                          // 写真をタップ、またはなぞって「！」を置く
+                          onTapDown: (details) => updateFromGlobalPosition(
+                            details.globalPosition,
+                          ),
+                          onPanUpdate: (details) => updateFromGlobalPosition(
+                            details.globalPosition,
+                          ),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              if (_photoBytes != null)
+                                Positioned.fill(
+                                  child: Image.memory(
+                                    _photoBytes!,
+                                    fit: BoxFit.fill,
+                                  ),
+                                ),
+                              if (_stampOffset != null)
+                                Positioned(
+                                  left: _stampOffset!.dx -
+                                      ExclamationMarker.size / 2,
+                                  top: _stampOffset!.dy -
+                                      ExclamationMarker.size / 2,
+                                  child: const ExclamationMarker(),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Stack(
-                      children: [
-                        if (_stampOffset == null)
-                          const Center(
-                            child: Text(
-                              '下の「！」を押したままスライドして置こう！',
-                              style: TextStyle(color: AppColors.textMuted),
+                    if (_stampOffset == null)
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: IgnorePointer(
+                          child: Container(
+                            margin: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withAlpha(220),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Text(
+                              '写真をタップして「！」を置こう！',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textMuted,
+                              ),
                             ),
                           ),
-                        if (_stampOffset != null)
-                          Positioned(
-                            left: _stampOffset!.dx - 18,
-                            top: _stampOffset!.dy - 18,
-                            child: _isDraggingStamp
-                                ? Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.white,
-                                      border: Border.all(
-                                        color: AppColors.accentRed,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: buildRedExclamationImage(
-                                      width: 20,
-                                      height: 24,
-                                      fallbackFontSize: 18,
-                                    ),
-                                  )
-                                : SizedBox(
-                                    width: 36,
-                                    height: 36,
-                                    child: Center(
-                                      child: buildRedExclamationImage(
-                                        width: 24,
-                                        height: 30,
-                                        fallbackFontSize: 24,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                      ],
-                    ),
-                  );
-                },
+                        ),
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
               Container(

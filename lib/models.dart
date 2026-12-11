@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'user_profile_service.dart';
 
@@ -106,6 +108,9 @@ class PostItem {
   final String discoveryText;
   final bool isSymbolPost;
   final String? symbolText;
+  String? imageUrl; // 保存した写真のURL
+  final Uint8List? imageBytes; // 投稿した直後に表示するための写真データ
+  final double imageAspect; // 写真の横÷縦
   final Color cardColor;
   final double focusX;
   final double focusY;
@@ -124,6 +129,9 @@ class PostItem {
     required this.discoveryText,
     this.isSymbolPost = false,
     this.symbolText,
+    this.imageUrl,
+    this.imageBytes,
+    this.imageAspect = 1,
     this.cardColor = AppColors.placeholderGray,
     this.focusX = 0.62,
     this.focusY = 0.36,
@@ -319,10 +327,36 @@ class AppStore extends ChangeNotifier {
       '投稿を削除できませんでした',
     );
     if (ok) {
+      final hadImage = posts
+          .cast<PostItem>()
+          .any((p) => p.id == id && p.imageUrl != null);
       posts.removeWhere((p) => (p as PostItem).id == id);
       notifyListeners();
+      if (hadImage) _deleteImage(id);
     }
     return ok;
+  }
+
+  // 写真の削除に失敗しても投稿は消えているので、記録だけ残す
+  Future<void> _deleteImage(String id) async {
+    try {
+      await _service.deletePostImage(id).timeout(_timeout);
+    } catch (e) {
+      debugPrint('写真を削除できませんでした: $e');
+    }
+  }
+
+  // 写真をアップロードして、URLを投稿に持たせる
+  Future<void> _uploadImage(PostItem post) async {
+    if (!_service.isLoggedIn || post.imageBytes == null) return;
+    try {
+      post.imageUrl = await _service
+          .uploadPostImage(post.id, post.imageBytes!)
+          .timeout(const Duration(seconds: 30));
+    } catch (e) {
+      debugPrint('写真を保存できませんでした: $e');
+      onSyncError?.call('写真を保存できませんでした');
+    }
   }
 
   Future<bool> _sync(Future<void> Function() action, String message) async {
@@ -346,6 +380,8 @@ class AppStore extends ChangeNotifier {
         'discoveryText': post.discoveryText,
         'isSymbolPost': post.isSymbolPost,
         'symbolText': post.symbolText,
+        'imageUrl': post.imageUrl,
+        'imageAspect': post.imageAspect,
         'focusX': post.focusX,
         'focusY': post.focusY,
         'focusNote': post.focusNote,
@@ -372,6 +408,8 @@ class AppStore extends ChangeNotifier {
       discoveryText: map['discoveryText'] as String? ?? '',
       isSymbolPost: map['isSymbolPost'] as bool? ?? false,
       symbolText: map['symbolText'] as String?,
+      imageUrl: map['imageUrl'] as String?,
+      imageAspect: (map['imageAspect'] as num?)?.toDouble() ?? 1,
       focusX: (map['focusX'] as num?)?.toDouble() ?? 0.5,
       focusY: (map['focusY'] as num?)?.toDouble() ?? 0.5,
       focusNote: map['focusNote'] as String? ?? 'ここに目をつけて発想したよ！',
@@ -426,6 +464,8 @@ class AppStore extends ChangeNotifier {
     double focusX = 0.5,
     double focusY = 0.5,
     String focusNote = 'ここに目をつけて発想したよ！',
+    Uint8List? imageBytes,
+    double imageAspect = 1,
   }) async {
     final post = PostItem(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -434,6 +474,8 @@ class AppStore extends ChangeNotifier {
       discoveryText: discoveryText,
       isSymbolPost: isSymbolPost,
       symbolText: symbolText,
+      imageBytes: imageBytes,
+      imageAspect: imageAspect,
       focusX: focusX,
       focusY: focusY,
       focusNote: focusNote,
@@ -446,6 +488,12 @@ class AppStore extends ChangeNotifier {
     );
     posts.insert(0, post);
     notifyListeners();
+    await _uploadImage(post);
+    // アップロード中に削除された場合は、保存しない
+    if (!posts.contains(post)) {
+      if (post.imageUrl != null) await _deleteImage(post.id);
+      return;
+    }
     await _savePost(post);
   }
 
