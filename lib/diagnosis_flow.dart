@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'models.dart';
 //import 'common_widgets.dart';
+import 'diagnosis_ai.dart';
 import 'diagnosis_logic.dart';
 
 class DiagnosisScreen extends StatefulWidget {
@@ -16,7 +17,7 @@ class DiagnosisScreen extends StatefulWidget {
     super.key,
     this.store,
     required this.onCompleted,
-    this.aiAnalyzer,
+    this.aiAnalyzer = analyzeDiagnosis,
   });
 
   @override
@@ -1358,6 +1359,11 @@ class _DiagnosisResultView extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  Text(outcome.typeName, style: Theme.of(context).textTheme.titleMedium),
+                  Text(outcome.usedAi ? 'AI診断' : '回答スコアによる診断'),
+                  const SizedBox(height: 6),
+                  Text(outcome.summaryComment, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   Container(
                     width: 260,
