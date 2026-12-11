@@ -5,6 +5,10 @@ import 'common_widgets.dart';
 import 'my_page_details.dart';
 import 'user_profile_service.dart';
 
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
+
 class MyPageScreen extends StatelessWidget {
   final AppStore store;
 
@@ -62,7 +66,7 @@ class MyPageScreen extends StatelessWidget {
                       onTap: () => open(MyEncyclopediaScreen(store: store)),
                     ),
                     _MenuItem(
-                      label: 'ニックネームの変更',
+                      label: 'プロフィールの変更',
                       onTap: () => open(EditNicknameScreen(store: store)),
                     ),
                   ],
@@ -316,11 +320,29 @@ class EditNicknameScreen extends StatefulWidget {
 
 class _EditNicknameScreenState extends State<EditNicknameScreen> {
   late final TextEditingController _controller;
+  final ImagePicker _picker = ImagePicker();
+  final UserProfileService _profileService = UserProfileService();
+
+  Uint8List? _pickedImageBytes;
+  String? _currentAvatarUrl;
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.store.diagnosis.nickname);
+    _loadCurrentAvatar();
+  }
+
+  Future<void> _loadCurrentAvatar() async {
+    final profile = await _profileService.fetchProfile();
+    if (!mounted || profile == null) return;
+    setState(() {
+      _currentAvatarUrl = profile.avatarUrl;
+      if (profile.nickname.isNotEmpty) {
+        _controller.text = profile.nickname;
+      }
+    });
   }
 
   @override
@@ -329,8 +351,61 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
     super.dispose();
   }
 
+  Future<void> _pickImage() async {
+    if (_isSaving) return;
+    final XFile? picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 800,
+    );
+    if (picked == null) return;
+
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _pickedImageBytes = bytes;
+    });
+  }
+
+  Future<void> _onSave() async {
+    if (_isSaving) return;
+    final nickname = _controller.text.trim();
+    if (nickname.isEmpty) return;
+
+    setState(() => _isSaving = true);
+    try {
+      String? avatarUrl = _currentAvatarUrl;
+
+      // 新しい画像が選ばれていたら Storage にアップロードして URL を取得
+      if (_pickedImageBytes != null) {
+        avatarUrl = await _profileService.uploadAvatarBytes(_pickedImageBytes!);
+      }
+
+      // アプリ内の store と Firestore に保存
+      widget.store.updateNickname(nickname);
+      await _profileService.saveProfile(
+        nickname: nickname,
+        avatarUrl: avatarUrl,
+      );
+
+      if (!mounted) return;
+      Navigator.pop(context);
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    ImageProvider? backgroundImage;
+    if (_pickedImageBytes != null) {
+      backgroundImage = MemoryImage(_pickedImageBytes!);
+    } else if (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty) {
+      backgroundImage = NetworkImage(_currentAvatarUrl!);
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -355,9 +430,16 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
         child: Column(
           children: [
             const SizedBox(height: 24),
-            const CircleAvatar(
-              radius: 38,
-              backgroundColor: AppColors.placeholderGray,
+            GestureDetector(
+              onTap: _pickImage,
+              child: CircleAvatar(
+                radius: 38,
+                backgroundColor: AppColors.placeholderGray,
+                backgroundImage: backgroundImage,
+                child: backgroundImage == null
+                    ? const Icon(Icons.camera_alt, color: Colors.white)
+                    : null,
+              ),
             ),
             const SizedBox(height: 28),
             TextField(
@@ -371,20 +453,8 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
             ),
             const SizedBox(height: 28),
             PrimaryPillButton(
-              label: '変更する',
-              onPressed: () async {
-                final newName = _controller.text.trim();
-                if (newName.isEmpty) return;
-
-                //ローカルの AppStore を更新（診断結果や画面に即時反映）
-                widget.store.updateNickname(newName);
-                //Firestore にもニックネームを保存
-                await UserProfileService().saveProfile(nickname: newName);
-
-                // 3. 画面がまだ表示中なら前の画面に戻る
-                if (!context.mounted) return;
-                Navigator.pop(context);
-              },
+              label: _isSaving ? '保存中...' : '変更する',
+              onPressed: _isSaving ? () {} : _onSave,
             ),
           ],
         ),
