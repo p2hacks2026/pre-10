@@ -45,6 +45,11 @@ class DiagnosisOutcome {
   final String summaryComment;
   final bool usedAi;
 
+  String get typeName {
+    if (y >= 0) return x >= 0 ? 'ひらめき拡張タイプ' : '共感・背景探究タイプ';
+    return x >= 0 ? '瞬発インパクトタイプ' : '構造・根拠分析タイプ';
+  }
+
   const DiagnosisOutcome({
     required this.x,
     required this.y,
