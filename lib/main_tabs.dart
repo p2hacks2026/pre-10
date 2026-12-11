@@ -126,7 +126,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      '　この形\n何に見える？',
+                      ' この形\n何に見える？',
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
@@ -448,6 +448,10 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
     required double likeOpacity,
     required double nopeOpacity,
   }) {
+    final hasSymbol = post.isSymbolPost &&
+        post.symbolText != null &&
+        post.symbolText!.trim().isNotEmpty;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(16),
@@ -488,9 +492,9 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
                   color: AppColors.softBlueBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
-                  '写真タップで注目＆コメント',
-                  style: TextStyle(
+                child: Text(
+                  hasSymbol ? '記号タップで注目＆コメント' : '写真タップで注目＆コメント',
+                  style: const TextStyle(
                     fontSize: 10,
                     color: AppColors.primaryBlue,
                     fontWeight: FontWeight.bold,
@@ -508,28 +512,59 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: post.cardColor,
+                      color: hasSymbol ? Colors.transparent : post.cardColor,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          post.promptTitle,
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                    child: hasSymbol
+                        ? Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    post.symbolText!.trim(),
+                                    style: const TextStyle(
+                                      fontSize: 128,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primaryBlue,
+                                      height: 1.05,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                post.promptTitle,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                post.promptTitle,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Icon(
+                                Icons.touch_app_outlined,
+                                color: AppColors.textMuted,
+                                size: 22,
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Icon(
-                          Icons.touch_app_outlined,
-                          color: AppColors.textMuted,
-                          size: 22,
-                        ),
-                      ],
-                    ),
                   ),
                   if (likeOpacity > 0)
                     Positioned(
@@ -691,13 +726,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   void _submitPost({required bool isSymbol}) {
+    final rawSymbol = _symbolController.text.trim();
+    final symbolValue = rawSymbol.isEmpty ? '∞' : rawSymbol;
+
     final discovery = _discoveryController.text.trim().isEmpty
         ? '新しい発見があった！'
         : _discoveryController.text.trim();
     final prompt = isSymbol
-        ? (_symbolController.text.trim().isEmpty
-            ? '「∞」何に見える？'
-            : '「${_symbolController.text.trim()}」何に見える？')
+        ? '「$symbolValue」何に見える？'
         : '写真で見つけた発見 #${_selectedPhotoIndex + 1}';
 
     final fx = _stampOffset == null ? 0.5 : (_stampOffset!.dx / 310).clamp(0.1, 0.9);
@@ -706,6 +742,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     widget.store.addPost(
       promptTitle: prompt,
       discoveryText: discovery,
+      isSymbolPost: isSymbol,
+      symbolText: isSymbol ? symbolValue : null,
       focusX: fx,
       focusY: fy,
     );

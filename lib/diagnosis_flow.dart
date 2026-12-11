@@ -1143,38 +1143,30 @@ class _DiagnosisResultView extends StatelessWidget {
                                         ),
                                         Align(
                                           alignment: Alignment(alignX, alignY),
-                                          child: ValueListenableBuilder<TextEditingValue>(
-                                            valueListenable: nicknameController,
-                                            builder: (context, value, _) {
-                                              final label = value.text.trim().isEmpty
-                                                  ? 'あなた'
-                                                  : value.text.trim();
-                                              return Stack(
-                                                clipBehavior: Clip.none,
-                                                alignment: Alignment.center,
-                                                children: [
-                                                  Container(
-                                                    width: 11,
-                                                    height: 11,
-                                                    decoration: const BoxDecoration(
-                                                      color: Color(0xFF1D4ED8),
-                                                      shape: BoxShape.circle,
-                                                    ),
+                                          child: Stack(
+                                            clipBehavior: Clip.none,
+                                            alignment: Alignment.center,
+                                            children: [
+                                              Container(
+                                                width: 11,
+                                                height: 11,
+                                                decoration: const BoxDecoration(
+                                                  color: Color(0xFF1D4ED8),
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                              const Positioned(
+                                                top: 13,
+                                                child: Text(
+                                                  'あなた',
+                                                  style: TextStyle(
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Color(0xFF1E293B),
                                                   ),
-                                                  Positioned(
-                                                    top: 13,
-                                                    child: Text(
-                                                      label,
-                                                      style: const TextStyle(
-                                                        fontSize: 9.5,
-                                                        fontWeight: FontWeight.w700,
-                                                        color: Color(0xFF1E293B),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            },
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
