@@ -164,6 +164,63 @@ class UserProfileService {
     }, SetOptions(merge: true));
   }
 
+  // 全員が見られる投稿の保存場所
+  CollectionReference<Map<String, dynamic>> get _sharedPosts =>
+      _firestore.collection('posts');
+
+  /// 自分の投稿を、みんなに公開する（同じIDなら上書き）
+  Future<void> publishPost(String postId, Map<String, dynamic> post) async {
+    final uid = _uid;
+    if (uid == null) return;
+    await _sharedPosts.doc(postId).set({
+      ...post,
+      'authorId': uid,
+      'createdAt': int.tryParse(postId) ?? 0, // IDは投稿時刻
+    }, SetOptions(merge: true));
+  }
+
+  /// 公開した投稿を取り下げる
+  Future<void> unpublishPost(String postId) =>
+      _sharedPosts.doc(postId).delete();
+
+  /// 他の人の投稿を新しい順に読み込む（キーは投稿ID）
+  Future<Map<String, Map<String, dynamic>>> fetchOthersPosts() async {
+    final uid = _uid;
+    if (uid == null) return {};
+    final snapshot =
+        await _sharedPosts.orderBy('createdAt', descending: true).limit(50).get();
+    return {
+      for (final doc in snapshot.docs)
+        if (doc.data()['authorId'] != uid) doc.id: doc.data(),
+    };
+  }
+
+  // 投稿ごとのコメント置き場（全員が読める）
+  CollectionReference<Map<String, dynamic>> _comments(String postId) =>
+      _sharedPosts.doc(postId).collection('comments');
+
+  /// コメントを1件追加する
+  Future<void> addSharedComment(
+    String postId,
+    String commentId,
+    Map<String, dynamic> comment,
+  ) async {
+    final uid = _uid;
+    if (uid == null) return;
+    await _comments(postId).doc(commentId).set({...comment, 'authorId': uid});
+  }
+
+  /// 投稿のコメントを古い順に読み込む
+  Future<List<Map<String, dynamic>>> fetchComments(String postId) async {
+    final uid = _uid;
+    if (uid == null) return [];
+    final snapshot = await _comments(postId).orderBy('createdAt').get();
+    return [
+      for (final doc in snapshot.docs)
+        {...doc.data(), 'id': doc.id, 'isMine': doc.data()['authorId'] == uid},
+    ];
+  }
+
   // 投稿写真の保存場所
   Reference _postImageRef(String uid, String postId) =>
       _storage.ref().child('users/$uid/posts/$postId.jpg');

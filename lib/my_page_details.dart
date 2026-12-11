@@ -134,10 +134,7 @@ class MyPostDetailScreen extends StatelessWidget {
           // アイコン＋ユーザー名
           Row(
             children: [
-              const CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.placeholderGray,
-              ),
+              AuthorAvatar(url: post.authorAvatarUrl, radius: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -163,7 +160,9 @@ class MyPostDetailScreen extends StatelessWidget {
           const SizedBox(height: 12),
           // 写真エリア（写真がない投稿は、お題を表示）
           Expanded(
-            child: postImageOf(post) != null
+            child: postSymbolOf(post) != null
+                ? SymbolView(post: post)
+                : postImageOf(post) != null
                 ? StampedPhoto(post: post)
                 : Container(
               width: double.infinity,
@@ -244,9 +243,9 @@ class MyPostDetailScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
+              AuthorAvatar(
+                url: comment.isMine ? store.avatarUrl : comment.authorAvatarUrl,
                 radius: 12,
-                backgroundColor: AppColors.placeholderGray,
               ),
               const SizedBox(width: 8),
               Expanded(
