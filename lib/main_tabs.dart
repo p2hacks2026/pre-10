@@ -235,12 +235,21 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
   }
 
   Widget _buildPostsTab({required bool showDifferenceBanner}) {
-    return _SwipeCardStack(
-      store: widget.store,
-      posts: widget.store.posts,
-      showDifferenceBanner: showDifferenceBanner,
-    );
-  }
+  final firstAnswerIds = widget.store.firstAnswers
+      .map((a) => a.id)
+      .toSet();
+
+  final filteredPosts = widget.store.posts.where((item) {
+    if (item is! PostItem) return true;
+    return !firstAnswerIds.contains(item.id);
+  }).toList();
+
+  return _SwipeCardStack(
+    store: widget.store,
+    posts: filteredPosts,
+    showDifferenceBanner: showDifferenceBanner,
+  );
+}
 }
 
 class _SwipeCardStack extends StatefulWidget {
