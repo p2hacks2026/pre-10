@@ -55,56 +55,78 @@ class _MyPageScreenState extends State<MyPageScreen> {
           await _loadProfile();
         }
 
-        return Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 48), // メニュー上端の位置
-            child: SizedBox(
-              width: 230, // メニューの幅
-              height: double.infinity,
+        // 右からスライドして開くメニュー（青い枠・ロゴ・赤い×）
+        return Stack(
+          children: [
+            Positioned(
+              top: 48, // メニュー上端の位置
+              bottom: -40, // 枠の下側は画面の外に出す
+              right: -40, // 枠の右側は画面の外に出す
+              width: 300,
               child: Material(
                 color: Colors.white,
-                elevation: 8,
-                shadowColor: const Color(0x40000000),
-                borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(32),
-                ),
                 clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.menu,
-                            color: AppColors.textDark,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  side: const BorderSide(
+                    color: AppColors.primaryBlue,
+                    width: 3,
+                  ),
+                ),
+                child: Padding(
+                  // 右と下の40pxは、画面の外に出している分
+                  padding: const EdgeInsets.fromLTRB(20, 14, 56, 40),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          // ロゴ（背景が透明な画像）
+                          Image.asset(
+                            'assets/images/product_logo.png',
+                            height: 30,
                           ),
-                          onPressed: () => Navigator.pop(ctx),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: '閉じる',
+                            icon: const Icon(
+                              Icons.close,
+                              color: Colors.red,
+                              size: 28,
+                            ),
+                            onPressed: () => Navigator.pop(ctx),
+                          ),
+                        ],
+                      ),
+                      const Text(
+                        'メニュー',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textDark,
                         ),
                       ),
-                    ),
-                    _MenuItem(
-                      label: '発見マップ',
-                      onTap: () =>
-                          open(DiscoveryMapScreen(store: widget.store)),
-                    ),
-                    _MenuItem(
-                      label: 'MY図鑑',
-                      onTap: () =>
-                          open(MyEncyclopediaScreen(store: widget.store)),
-                    ),
-                    _MenuItem(
-                      label: 'プロフィールの変更',
-                      onTap: () =>
-                          open(EditNicknameScreen(store: widget.store)),
-                    ),
-                  ],
+                      const SizedBox(height: 18),
+                      _MenuItem(
+                        label: '発見マップ',
+                        onTap: () =>
+                            open(DiscoveryMapScreen(store: widget.store)),
+                      ),
+                      _MenuItem(
+                        label: 'MY図鑑',
+                        onTap: () =>
+                            open(MyEncyclopediaScreen(store: widget.store)),
+                      ),
+                      _MenuItem(
+                        label: 'プロフィールの編集',
+                        onTap: () =>
+                            open(EditNicknameScreen(store: widget.store)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         );
       },
       transitionBuilder: (ctx, animation, secondaryAnimation, child) {
@@ -569,18 +591,35 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(left: 10, right: 6),
-        padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.textDark)),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Material(
+        color: AppColors.softBlueBg,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 30,
+                  color: AppColors.textDark,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
