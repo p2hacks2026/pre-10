@@ -1,11 +1,59 @@
 import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
 
 import 'diagnosis_logic.dart';
+
+bool get _isLocalWeb =>
+    kIsWeb &&
+    const {'localhost', '127.0.0.1', '[::1]', '::1'}.contains(Uri.base.host);
+
+Future<(FirebaseApp, FirebaseAppCheck)>? _pendingSetup;
+
+Future<(FirebaseApp, FirebaseAppCheck)> _setup() =>
+    _pendingSetup ??= _initialize();
+
+Future<void> prepareLocalDiagnosisDebug() async {
+  if (!kDebugMode || !_isLocalWeb) return;
+  try {
+    // The Firebase Web SDK logs the debug token on activation.
+    await _setup();
+  } catch (_) {
+    debugPrint('Diagnosis App Check setup failed. Will retry on diagnosis.');
+  }
+}
+
+Future<(FirebaseApp, FirebaseAppCheck)> _initialize() async {
+  try {
+    final aiApp = await Firebase.initializeApp(
+      name: 'diagnosis-ai',
+      options: const FirebaseOptions(
+        apiKey: 'AIzaSyA6IucLhmhAn8rsu1zEtPby6HeYyr5iSAE',
+        appId: '1:615549606725:web:73da46463c049293d8bc2c',
+        messagingSenderId: '615549606725',
+        projectId: 'magutaku-ai',
+      ),
+    );
+    final appCheck = FirebaseAppCheck.instanceFor(app: aiApp);
+    if (kIsWeb) {
+      const siteKey = String.fromEnvironment('RECAPTCHA_V3_SITE_KEY');
+      final local = _isLocalWeb;
+      if (local || siteKey.isNotEmpty) {
+        await appCheck.activate(
+          webProvider: ReCaptchaV3Provider(local ? 'localhost-debug' : siteKey),
+        );
+      }
+    }
+    return (aiApp, appCheck);
+  } catch (_) {
+    _pendingSetup = null;
+    rethrow;
+  }
+}
 
 Future<AiDiagnosisAdjustment?> analyzeDiagnosis(
   DiagnosisAnswers answers,
@@ -20,44 +68,24 @@ Future<AiDiagnosisAdjustment?> analyzeDiagnosis(
 
   if (responses.values.every((text) => text.isEmpty)) return null;
 
-final aiApp = await Firebase.initializeApp(
-  name: 'diagnosis-ai',
-  options: const FirebaseOptions(
-    apiKey: 'AIzaSyA6IucLhmhAn8rsu1zEtPby6HeYyr5iSAE',
-    appId: '1:615549606725:web:73da46463c049293d8bc2c',
-    messagingSenderId: '615549606725',
-    projectId: 'magutaku-ai',
-  ),
-);
-final appCheck = FirebaseAppCheck.instanceFor(app: aiApp);  if (kIsWeb) {
-    const siteKey = String.fromEnvironment('RECAPTCHA_V3_SITE_KEY');
-    final local = const {
-      'localhost',
-      '127.0.0.1',
-      '[::1]',
-      '::1',
-    }.contains(Uri.base.host);
-    if (local || siteKey.isNotEmpty) {
-      await appCheck.activate(
-        webProvider: ReCaptchaV3Provider(local ? 'localhost-debug' : siteKey),
+  final (aiApp, appCheck) = await _setup();
+  final model = FirebaseAI.googleAI(app: aiApp, appCheck: appCheck)
+      .generativeModel(
+        model: const String.fromEnvironment(
+          'GEMINI_MODEL',
+          defaultValue: 'gemini-3.1-flash-lite',
+        ),
+        generationConfig: GenerationConfig(
+          responseMimeType: 'application/json',
+          responseSchema: Schema.object(
+            properties: {
+              'deltaX': Schema.number(),
+              'deltaY': Schema.number(),
+              'comment': Schema.string(),
+            },
+          ),
+        ),
       );
-    }
-  }
-  final model = FirebaseAI.googleAI(app: aiApp, appCheck: appCheck).generativeModel(    model: const String.fromEnvironment(
-      'GEMINI_MODEL',
-      defaultValue: 'gemini-3.1-flash-lite',
-    ),
-    generationConfig: GenerationConfig(
-      responseMimeType: 'application/json',
-      responseSchema: Schema.object(
-        properties: {
-          'deltaX': Schema.number(),
-          'deltaY': Schema.number(),
-          'comment': Schema.string(),
-        },
-      ),
-    ),
-  );
 
   final prompt =
       '''

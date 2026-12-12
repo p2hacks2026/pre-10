@@ -24,7 +24,10 @@ class SymbolView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    // 幅いっぱいに広げて、記号を中央に置く（広げないと左に寄る）
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(
@@ -55,6 +58,7 @@ class SymbolView extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }

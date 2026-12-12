@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'idea_position.dart';
 
 /// プロフィール全体を表すモデルクラス
 class UserProfile {
@@ -110,6 +111,38 @@ class UserProfileService {
   }
 
   bool get isLoggedIn => _uid != null;
+  String? get currentUid => _uid;
+
+  CollectionReference<Map<String, dynamic>> get _positions =>
+      _firestore.collection('publicPositions');
+
+  // Read the current private result inside the transaction so that an older
+  // login cannot overwrite a newer diagnosis from another device.
+  Future<void> syncMyPosition() async {
+    final user = _userDoc;
+    final target = _positions.doc(user.id);
+    await _firestore.runTransaction<void>((tx) async {
+      final data = (await tx.get(user)).data();
+      final point = IdeaPosition.read(data?['diagnosis']);
+      if (point == null) return;
+      final previous = IdeaPosition.read((await tx.get(target)).data());
+      if (previous?.x != point.x || previous?.y != point.y) {
+        tx.set(target, point.toMap());
+      }
+    });
+  }
+
+  Future<Map<String, IdeaPosition>> fetchPositions(Set<String> ids) async {
+    final result = <String, IdeaPosition>{};
+    await Future.wait(ids.map((id) async {
+      final doc = await _positions.doc(id).get(
+        const GetOptions(source: Source.server),
+      );
+      final position = IdeaPosition.read(doc.data());
+      if (position != null) result[id] = position;
+    }));
+    return result;
+  }
 
   // users/{uid} ドキュメント（未ログイン時はエラー）
   DocumentReference<Map<String, dynamic>> get _userDoc {
