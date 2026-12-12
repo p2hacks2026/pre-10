@@ -41,8 +41,6 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
     return AnimatedBuilder(
       animation: widget.store,
       builder: (context, _) {
-        final myPosts =
-            widget.store.posts.cast<PostItem>().where((p) => p.isMine).toList();
         PostItem post = widget.store.posts.first as PostItem;
         for (final item in widget.store.posts) {
           final p = item as PostItem;

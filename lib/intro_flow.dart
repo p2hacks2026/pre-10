@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'models.dart';
-import 'common_widgets.dart';
 
 class SplashScreen extends StatelessWidget {
   final VoidCallback onFinished;
