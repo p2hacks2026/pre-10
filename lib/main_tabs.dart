@@ -48,7 +48,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                         onTap: () {
                           setState(() => _tabIndex = idx);
                           // タブを押すたびに、みんなの投稿を読み直す
-                          widget.store.refreshOthersPosts();
+                          widget.store.refreshOthersPosts(difference: idx == 2);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -235,9 +235,28 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
   }
 
   Widget _buildPostsTab({required bool showDifferenceBanner}) {
+    if (showDifferenceBanner && !widget.store.hasDiagnosis) {
+      return const Center(child: Text('診断すると、あなたと見方が違う人の投稿が見られるよ'));
+    }
+    if (showDifferenceBanner) {
+      if (widget.store.loadingPositions) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final error = widget.store.positionError;
+      if (error != null) return Center(child: Text(error));
+      if (widget.store.distantPosts.isEmpty && widget.store.missingPositions) {
+        return const Center(child: Text(
+          '今のところ該当する投稿はないよ。\n座標が未登録の人は対象外だよ。',
+          textAlign: TextAlign.center,
+        ));
+      }
+    }
     return _SwipeCardStack(
+      key: ValueKey(showDifferenceBanner),
       store: widget.store,
-      posts: widget.store.posts,
+      posts: showDifferenceBanner
+          ? widget.store.distantPosts
+          : widget.store.posts,
       showDifferenceBanner: showDifferenceBanner,
     );
   }
@@ -249,6 +268,7 @@ class _SwipeCardStack extends StatefulWidget {
   final bool showDifferenceBanner;
 
   const _SwipeCardStack({
+    super.key,
     required this.store,
     required this.posts,
     required this.showDifferenceBanner,
@@ -312,6 +332,11 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
   @override
   Widget build(BuildContext context) {
     if (widget.posts.isEmpty) {
+      if (widget.showDifferenceBanner) {
+        return const Center(
+          child: Text('最近の投稿には、マップであなたから遠い人の投稿がないよ'),
+        );
+      }
       return const Center(child: Text('まだ投稿がありません'));
     }
 
@@ -337,7 +362,7 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Text(
-              'あなたと発想の軸が違うユーザーの発見をピックアップ！',
+              '発想マップであなたから遠い人の投稿から紹介するよ！',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
