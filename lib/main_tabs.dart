@@ -28,12 +28,14 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const SizedBox(height: 16),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 6),
               child: Image.asset(
-                'assets/images/applogo.png',
+                'assets/images/title.png',
                 height: 28,
                 fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
             Padding(
@@ -48,7 +50,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                         onTap: () {
                           setState(() => _tabIndex = idx);
                           // タブを押すたびに、みんなの投稿を読み直す
-                          widget.store.refreshOthersPosts(difference: idx == 2);
+                          widget.store.refreshOthersPosts();
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -246,60 +248,23 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
     );
   }
 
-    Widget _buildPostsTab({required bool showDifferenceBanner}) {
-    if (showDifferenceBanner && !widget.store.hasDiagnosis) {
-      return const Center(
-        child: Text('診断すると、あなたと見方が違う人の投稿が見られるよ'),
-      );
-    }
-
-    if (showDifferenceBanner) {
-      if (widget.store.loadingPositions) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      }
-
-      final error = widget.store.positionError;
-      if (error != null) {
-        return Center(child: Text(error));
-      }
-    }
-
-    // 「みんなの回答」を除外
+  Widget _buildPostsTab({required bool showDifferenceBanner}) {
     final firstAnswerIds = widget.store.firstAnswers
         .map((a) => a.id)
         .toSet();
 
-    // ちがいタブでは真反対に近い順に表示
-    final sourcePosts = showDifferenceBanner
-        ? widget.store.distantPosts
-        : widget.store.posts;
-
-    final filteredPosts = sourcePosts.where((item) {
+    final filteredPosts = widget.store.posts.where((item) {
       if (item is! PostItem) return true;
       return !firstAnswerIds.contains(item.id);
     }).toList();
 
-    if (showDifferenceBanner &&
-        filteredPosts.isEmpty &&
-        widget.store.missingPositions) {
-      return const Center(
-        child: Text(
-          '今のところ該当する投稿はないよ。\n座標が未登録の人は対象外だよ。',
-          textAlign: TextAlign.center,
-        ),
-      );
-    }
-
     return _SwipeCardStack(
-      key: ValueKey(showDifferenceBanner),
       store: widget.store,
       posts: filteredPosts,
       showDifferenceBanner: showDifferenceBanner,
     );
-    }
   }
+}
 
 class _SwipeCardStack extends StatefulWidget {
   final AppStore store;
@@ -307,7 +272,6 @@ class _SwipeCardStack extends StatefulWidget {
   final bool showDifferenceBanner;
 
   const _SwipeCardStack({
-    super.key,
     required this.store,
     required this.posts,
     required this.showDifferenceBanner,
@@ -371,11 +335,6 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
   @override
   Widget build(BuildContext context) {
     if (widget.posts.isEmpty) {
-      if (widget.showDifferenceBanner) {
-        return const Center(
-          child: Text('最近の投稿には、マップであなたから遠い人の投稿がないよ'),
-        );
-      }
       return const Center(child: Text('まだ投稿がありません'));
     }
 
@@ -401,7 +360,7 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Text(
-              '発想マップであなたから遠い人の投稿から紹介するよ！',
+              'あなたと発想の軸が違うユーザーの発見をピックアップ！',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
