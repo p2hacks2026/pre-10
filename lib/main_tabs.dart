@@ -725,38 +725,6 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
   }
 }
 
-class _ActionCircleButton extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color bgColor;
-  final double size;
-  final VoidCallback onTap;
-
-  const _ActionCircleButton({
-    required this.icon,
-    required this.color,
-    required this.bgColor,
-    required this.size,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: bgColor,
-        ),
-        alignment: Alignment.center,
-        child: Icon(icon, color: color, size: size * 0.48),
-      ),
-    );
-  }
-}
 
 class CreatePostScreen extends StatefulWidget {
   final AppStore store;
@@ -778,7 +746,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   double _photoAspect = 1; // 写真の横÷縦
   final ImagePicker _picker = ImagePicker();
   Offset? _stampOffset;
-  bool _isDraggingStamp = false;
   bool _isDraggingFromBanner = false;
   final GlobalKey _photoBoxKey = GlobalKey();
   Size _photoBoxSize = const Size(310, 250);
@@ -821,7 +788,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _photoBytes = bytes;
       _photoAspect = aspect;
       _stampOffset = null;
-      _isDraggingStamp = false;
       _isDraggingFromBanner = false;
       _mode = 3;
     });
@@ -1112,21 +1078,17 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     GestureDetector(
                       onPanStart: (details) {
                         _isDraggingFromBanner = true;
-                        _isDraggingStamp = true;
                         updateFromGlobalPosition(details.globalPosition);
                       },
                       onPanUpdate: (details) {
                         if (!_isDraggingFromBanner) return;
-                        _isDraggingStamp = true;
                         updateFromGlobalPosition(details.globalPosition);
                       },
                       onPanEnd: (_) {
-                        _isDraggingFromBanner = false;
-                        setState(() => _isDraggingStamp = false);
+                        setState(() => _isDraggingFromBanner = false);
                       },
                       onPanCancel: () {
-                        _isDraggingFromBanner = false;
-                        setState(() => _isDraggingStamp = false);
+                        setState(() => _isDraggingFromBanner = false);
                       },
                       child: CircleAvatar(
                         radius: 18,

@@ -4,28 +4,18 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'diagnosis_logic.dart';
 
-bool get _isLocalWeb =>
-    kIsWeb &&
-    const {'localhost', '127.0.0.1', '[::1]', '::1'}.contains(Uri.base.host);
+
 
 Future<(FirebaseApp, FirebaseAppCheck?)>? _pendingSetup;
 
 Future<(FirebaseApp, FirebaseAppCheck?)> _setup() =>
     _pendingSetup ??= _initialize();
 
-Future<void> prepareLocalDiagnosisDebug() async {
-  if (!kDebugMode || !_isLocalWeb) return;
-  try {
-    // The Firebase Web SDK logs the debug token on activation.
-    await _setup();
-  } catch (_) {
-    debugPrint('Diagnosis App Check setup failed. Will retry on diagnosis.');
-  }
-}
+
 
 Future<(FirebaseApp, FirebaseAppCheck?)> _initialize() async {
   try {
@@ -43,14 +33,14 @@ Future<(FirebaseApp, FirebaseAppCheck?)> _initialize() async {
     // （有効にしていないものを渡すと、トークンの取得で失敗するため）
     var appCheckActive = false;
     if (kIsWeb) {
-      const siteKey = String.fromEnvironment('RECAPTCHA_V3_SITE_KEY');
-      final local = _isLocalWeb;
-      if (local || siteKey.isNotEmpty) {
-        await appCheck.activate(
-          webProvider: ReCaptchaV3Provider(local ? 'localhost-debug' : siteKey),
-        );
-        appCheckActive = true;
+      const siteKey = String.fromEnvironment('RECAPTCHA_ENTERPRISE_SITE_KEY');
+      if (siteKey.isEmpty) {
+        throw StateError('RECAPTCHA_ENTERPRISE_SITE_KEY is missing');
       }
+      await appCheck.activate(
+        webProvider: ReCaptchaEnterpriseProvider(siteKey),
+      );
+      appCheckActive = true;
     }
     return (aiApp, appCheckActive ? appCheck : null);
   } catch (_) {

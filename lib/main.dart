@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'diagnosis_ai.dart' show prepareLocalDiagnosisDebug;
+
 import 'package:flutter/material.dart';
 import 'models.dart';
 import 'intro_flow.dart';
@@ -11,7 +11,6 @@ import 'my_page_flow.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 //firebase ログイン用
-import 'package:firebase_auth/firebase_auth.dart';
 //import 'auth_gate.dart';認証判定画面用
 
 Future<void> main() async {
@@ -21,7 +20,7 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   runApp(const IExclamationApp());
-  unawaited(prepareLocalDiagnosisDebug());
+  
 }
 
 // どの画面からでもエラーメッセージを出せるようにするキー

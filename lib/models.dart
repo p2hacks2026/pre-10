@@ -216,6 +216,7 @@ class AppStore extends ChangeNotifier {
       if (post.isMine || post.authorId == null) continue;
       final other = _positions[post.authorId];
       if (other == null || !other.x.isFinite || !other.y.isFinite) continue;
+      if (IdeaType.fromPosition(other.x, other.y) == _viewerType) continue;
       final dx = other.x + viewer.x;
       final dy = other.y + viewer.y;
       // At the origin there is no opposite direction. Keep feed order.
