@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'diagnosis_ai.dart' show prepareLocalDiagnosisDebug;
+
 import 'package:flutter/material.dart';
 import 'models.dart';
 import 'intro_flow.dart';
@@ -21,7 +21,7 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   runApp(const IExclamationApp());
-  unawaited(prepareLocalDiagnosisDebug());
+  
 }
 
 // どの画面からでもエラーメッセージを出せるようにするキー
