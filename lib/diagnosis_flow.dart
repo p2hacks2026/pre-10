@@ -179,7 +179,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           badgeText: 'Q3',
           questionText: '「!」をSNSの投稿や\nメッセージの語尾によくつける？',
           illustrationAsset: 'assets/images/q3.png',
-          illustrationHeight: 200,
+          illustrationHeight: 240,
           options: _frequencyOptions,
           selectedValue: _q3Frequency,
           onSelect: (val) => setState(() => _q3Frequency = val),
@@ -191,7 +191,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           badgeText: 'Q4',
           questionText: '誰かの作品に「!」と衝撃を\n受けたとき、一番気になるのは？',
           illustrationAsset: 'assets/images/q4.png',
-          illustrationHeight: 200,
+          illustrationHeight: 240,
           options: _q4Options,
           selectedValue: _q4Focus,
           onSelect: (val) => setState(() => _q4Focus = val),
@@ -242,7 +242,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           nickname: nickname,
           q6Text: _q6Controller.text.trim(),
           q7Text: _q7Controller.text.trim(),
-          onPostAndStart: () async{
+          onPostAndStart: () async {
             if (_isSaving) return;
             _isSaving = true;
 
@@ -526,7 +526,7 @@ class _QuestionScaffold extends StatelessWidget {
             ),
           ),
           if (hasIllustration) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 18),
             Image.asset(
               illustrationAsset!,
               height: illustrationHeight,
@@ -621,7 +621,7 @@ class _QuestionScaffold extends StatelessWidget {
   }
 }
 
-/// Q1: 上の文字と下の10色パレットの間で「!」を配置
+/// Q1: 上の文字と下の大きめ10色パレットの間で「!」を配置
 class _Q1ColorView extends StatelessWidget {
   final int? selectedIndex;
   final List<Color> paletteColors;
@@ -651,19 +651,19 @@ class _Q1ColorView extends StatelessWidget {
       content: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           _Q1ExclamationMark(
             fillColor: fillColor,
             width: 112,
-            height: 166,
-            strokeWidth: 6.5,
+            height: 176,
+            strokeWidth: 10.0,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           SizedBox(
-            width: 220,
+            width: 280,
             child: Wrap(
-              spacing: 10,
-              runSpacing: 10,
+              spacing: 12,
+              runSpacing: 12,
               alignment: WrapAlignment.center,
               children: List.generate(paletteColors.length, (index) {
                 final isSelected = selectedIndex == index;
@@ -671,8 +671,8 @@ class _Q1ColorView extends StatelessWidget {
                 return GestureDetector(
                   onTap: () => onSelect(index),
                   child: Container(
-                    width: 32,
-                    height: 32,
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
                       color: color,
                       shape: BoxShape.circle,
@@ -680,7 +680,7 @@ class _Q1ColorView extends StatelessWidget {
                         color: isSelected
                             ? const Color(0xFF1D4ED8)
                             : const Color(0xFF94A3B8),
-                        width: isSelected ? 2.5 : 1.2,
+                        width: isSelected ? 3.0 : 1.4,
                       ),
                     ),
                   ),
@@ -695,7 +695,7 @@ class _Q1ColorView extends StatelessWidget {
   }
 }
 
-/// Q1専用：参考画像に近い「上部が丸く広がり、下へ向かってすぼまる輪郭＋下リング」の「!」[cite: 4]
+/// Q1専用：参考画像に近い「太めの枠線＋上部が丸く広がり下へ向かってすぼまる縦棒＋下のリング」の「！」
 class _Q1ExclamationMark extends StatelessWidget {
   final Color fillColor;
   final double width;
@@ -705,8 +705,8 @@ class _Q1ExclamationMark extends StatelessWidget {
   const _Q1ExclamationMark({
     required this.fillColor,
     this.width = 112,
-    this.height = 166,
-    this.strokeWidth = 6.5,
+    this.height = 176,
+    this.strokeWidth = 10.0,
   });
 
   @override
@@ -731,33 +731,38 @@ class _Q1ExclamationPainter extends CustomPainter {
   });
 
   Path _buildStemPath(Size size, double inset, double ringTopY) {
-    final topHalfWidth = (size.width * 0.34) - inset;
-    final bottomHalfWidth = (size.width * 0.145) - inset;
     final centerX = size.width / 2;
 
-    final gap = (size.height * 0.08).clamp(10.0, 20.0);
-    final stemTopArcCenterY = topHalfWidth + inset;
+    // 上部の半円半径と、下端（すぼまった先）の半幅
+    final topRadius =
+        ((size.width * 0.36) - inset).clamp(12.0, size.width * 0.42);
+    final bottomHalfWidth =
+        ((size.width * 0.105) - inset).clamp(5.0, topRadius * 0.55);
+
+    final topArcCenterY = topRadius + inset;
+    final gap = (size.height * 0.06).clamp(8.0, 14.0);
     final stemBottomY = (ringTopY - gap).clamp(
-      stemTopArcCenterY + 10.0,
+      topArcCenterY + 14.0,
       ringTopY - 8.0,
     );
 
-    final leftTopX = centerX - topHalfWidth;
-    final rightTopX = centerX + topHalfWidth;
+    final leftTopX = centerX - topRadius;
+    final rightTopX = centerX + topRadius;
     final leftBottomX = centerX - bottomHalfWidth;
     final rightBottomX = centerX + bottomHalfWidth;
 
+    // 上部半円から下端まで、折れ目なくすぼまる輪郭パス
     return Path()
-      ..moveTo(leftTopX, stemTopArcCenterY)
+      ..moveTo(leftTopX, topArcCenterY)
       ..arcToPoint(
-        Offset(rightTopX, stemTopArcCenterY),
-        radius: Radius.circular(topHalfWidth),
+        Offset(rightTopX, topArcCenterY),
+        radius: Radius.circular(topRadius),
         clockwise: true,
       )
       ..lineTo(rightBottomX, stemBottomY)
       ..quadraticBezierTo(
         centerX,
-        stemBottomY - (bottomHalfWidth * 0.35),
+        stemBottomY + (bottomHalfWidth * 0.35),
         leftBottomX,
         stemBottomY,
       )
@@ -767,21 +772,32 @@ class _Q1ExclamationPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final inset = strokeWidth / 2;
-    final ringRadius = (size.width * 0.21) - inset;
+
+    // 下のリング
+    final ringRadius =
+        ((size.width * 0.23) - inset).clamp(10.0, size.width * 0.35);
     final ringCenter = Offset(size.width / 2, size.height - ringRadius - inset);
     final ringTopY = ringCenter.dy - ringRadius;
+
     final stemPath = _buildStemPath(size, inset, ringTopY);
 
+    // 内側の塗りつぶし（色選択時）
     if (fillColor != Colors.transparent) {
       final fillPaint = Paint()
         ..color = fillColor
         ..style = PaintingStyle.fill;
+
       canvas.drawPath(stemPath, fillPaint);
-      canvas.drawCircle(ringCenter, ringRadius, fillPaint);
+
+      final innerRingRadius = (ringRadius - inset).clamp(0.0, ringRadius);
+      if (innerRingRadius > 0) {
+        canvas.drawCircle(ringCenter, innerRingRadius, fillPaint);
+      }
     }
 
+    // 濃紺の枠線
     final strokePaint = Paint()
-      ..color = const Color(0xFF141829)
+      ..color = const Color(0xFF14192C)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round
@@ -888,7 +904,7 @@ class _Q2EmotionGridView extends StatelessWidget {
       badgeText: 'Q2',
       questionText: '「!」をみたときに\n真っ先に思い浮かぶ感情は？',
       illustrationAsset: 'assets/images/q2.png',
-      illustrationHeight: 200,
+      illustrationHeight: 240,
       canProceed: selectedValue != null,
       onBack: onBack,
       onNext: onNext,
@@ -1360,7 +1376,8 @@ class _DiagnosisResultView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(outcome.typeName, style: Theme.of(context).textTheme.titleMedium),
+                  Text(outcome.typeName,
+                      style: Theme.of(context).textTheme.titleMedium),
                   Text(outcome.usedAi ? 'AI診断' : '回答スコアによる診断'),
                   const SizedBox(height: 6),
                   Text(outcome.summaryComment, textAlign: TextAlign.center),
