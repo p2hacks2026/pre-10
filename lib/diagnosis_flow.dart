@@ -471,7 +471,6 @@ class _QuestionScaffold extends StatelessWidget {
   final Widget content;
   final VoidCallback onNext;
   final VoidCallback? onBack;
-  final bool showBackButton;
   final bool canProceed;
   final String buttonText;
   final Color buttonColor;
@@ -484,7 +483,6 @@ class _QuestionScaffold extends StatelessWidget {
     required this.content,
     required this.onNext,
     this.onBack,
-    this.showBackButton = true,
     this.canProceed = true,
     this.buttonText = 'つぎへ',
     this.buttonColor = const Color(0xFF1D4ED8),
@@ -565,7 +563,7 @@ class _QuestionScaffold extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (showBackButton && onBack != null)
+              if (onBack != null)
                 SizedBox(
                   width: 86,
                   height: 32,
