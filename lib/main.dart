@@ -11,7 +11,6 @@ import 'my_page_flow.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 //firebase ログイン用
-import 'package:firebase_auth/firebase_auth.dart';
 //import 'auth_gate.dart';認証判定画面用
 
 Future<void> main() async {
