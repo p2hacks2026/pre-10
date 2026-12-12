@@ -112,7 +112,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                             open(DiscoveryMapScreen(store: widget.store)),
                       ),
                       _MenuItem(
-                        label: 'MY図鑑',
+                        label: '!図鑑',
                         onTap: () =>
                             open(MyEncyclopediaScreen(store: widget.store)),
                       ),
