@@ -143,13 +143,15 @@ class StampedPhoto extends StatelessWidget {
                         const Center(child: Text('写真を表示できません')),
                   ),
                 ),
-                Positioned(
-                  left: constraints.maxWidth * post.focusX -
-                      ExclamationMarker.size / 2,
-                  top: constraints.maxHeight * post.focusY -
-                      ExclamationMarker.size / 2,
-                  child: const ExclamationMarker(),
-                ),
+                // 「！」を置かずに投稿した写真には、「！」を出さない
+                if (post.hasFocusMark)
+                  Positioned(
+                    left: constraints.maxWidth * post.focusX -
+                        ExclamationMarker.size / 2,
+                    top: constraints.maxHeight * post.focusY -
+                        ExclamationMarker.size / 2,
+                    child: const ExclamationMarker(),
+                  ),
               ],
             );
           },
