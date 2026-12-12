@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'user_profile_service.dart';
+import 'idea_type.dart';
+import 'idea_position.dart';
+export 'idea_position.dart';
 
 class AppColors {
   static const primaryBlue = Color(0xFF1E5CD6);
@@ -13,13 +16,6 @@ class AppColors {
   static const textDark = Color(0xFF1A1D24);
   static const textMuted = Color(0xFF6B7280);
   static const placeholderGray = Color(0xFFD9D9D9);
-}
-
-class IdeaPosition {
-  final double x;
-  final double y;
-
-  const IdeaPosition({required this.x, required this.y});
 }
 
 class DiagnosisState {
@@ -133,9 +129,11 @@ class PostItem {
   bool isExclaimed;
   bool isCollected;
   final bool isMine;
+  final String? authorId;
   final List comments;
 
   PostItem({
+    this.authorId,
     required this.id,
     required this.authorName,
     this.authorAvatarUrl,
@@ -189,6 +187,42 @@ class AppStore extends ChangeNotifier {
       .toList();
 
   final List posts = [];
+  IdeaType? _viewerType;
+  bool get hasDiagnosis => _viewerType != null;
+  Map<String, IdeaPosition> _positions = {};
+  int _refreshId = 0;
+  bool loadingPositions = false;
+  String? positionError;
+  bool get missingPositions => posts.cast<PostItem>().any(
+    (post) => !post.isMine && !_positions.containsKey(post.authorId),
+  );
+
+  Future<void> _syncPosition() async {
+    if (!_service.isLoggedIn || !hasDiagnosis) return;
+    await _sync(_service.syncMyPosition, '発想マップの座標を共有できませんでした');
+  }
+
+  List<PostItem> get distantPosts {
+    if (!hasDiagnosis) return [];
+    final viewer = diagnosis.position;
+    if (!viewer.x.isFinite || !viewer.y.isFinite) return [];
+    final ranked = <({PostItem post, double score, int order})>[];
+    for (final post in posts.cast<PostItem>()) {
+      if (post.isMine || post.authorId == null) continue;
+      final other = _positions[post.authorId];
+      if (other == null || !other.x.isFinite || !other.y.isFinite) continue;
+      final dx = other.x + viewer.x;
+      final dy = other.y + viewer.y;
+      // At the origin there is no opposite direction. Keep feed order.
+      final score = viewer.x == 0 && viewer.y == 0 ? 0.0 : dx * dx + dy * dy;
+      ranked.add((post: post, score: score.toDouble(), order: ranked.length));
+    }
+    ranked.sort((a, b) {
+      final cmp = a.score.compareTo(b.score);
+      return cmp == 0 ? a.order.compareTo(b.order) : cmp;
+    });
+    return [for (final item in ranked) item.post];
+  }
 
   late final UserProfileService _service = UserProfileService();
 
@@ -200,6 +234,11 @@ class AppStore extends ChangeNotifier {
   /// ログイン後に呼ぶ。保存済みのデータを読み込み、
   /// 診断が済んでいれば true を返す。失敗した場合は例外を投げる。
   Future<bool> loadUserData() async {
+    _refreshId++;
+    _positions = {};
+    loadingPositions = false;
+    positionError = null;
+    _viewerType = null;
     // 未ログイン（Appleボタン）の場合は読み込まず、診断へ進む
     if (!_service.isLoggedIn) return false;
 
@@ -214,11 +253,10 @@ class AppStore extends ChangeNotifier {
     avatarUrl = data?['avatarUrl'] as String?;
 
     final saved = data?['diagnosis'];
-    if (saved is Map) {
-      diagnosis.position = IdeaPosition(
-        x: (saved['x'] as num?)?.toDouble() ?? 0,
-        y: (saved['y'] as num?)?.toDouble() ?? 0,
-      );
+    final position = IdeaPosition.read(saved);
+    if (saved is Map && position != null) {
+      _viewerType = IdeaType.fromPosition(position.x, position.y);
+      diagnosis.position = position;
       diagnosis.selectedColorIndex =
           (saved['q1ColorIndex'] as num?)?.toInt() ?? 0;
       diagnosis.q2Word = saved['q2'] as String? ?? '';
@@ -240,6 +278,7 @@ class AppStore extends ChangeNotifier {
       ]);
     }
 
+    if (hasDiagnosis) _syncPosition();
     await _loadOthersPosts();
     _applyReactions(data);
 
@@ -247,7 +286,7 @@ class AppStore extends ChangeNotifier {
     // まだ公開していない自分の投稿も公開する（完了は待たない）
     _publishMyPosts();
     _loadAllComments();
-    return saved is Map;
+    return _viewerType != null;
   }
 
   // 他の人の投稿を読み込んで、新しい順に並べる。
@@ -266,10 +305,18 @@ class AppStore extends ChangeNotifier {
   }
 
   /// 他の人の投稿を読み直す（自分がつけた「！」とコメントは残す）
-  Future<void> refreshOthersPosts() async {
+  Future<void> refreshOthersPosts({bool difference = false}) async {
     if (!_service.isLoggedIn) return;
+    final request = ++_refreshId;
+    final uid = _service.currentUid;
+    bool current() => request == _refreshId && uid == _service.currentUid;
+    loadingPositions = difference;
+    positionError = null;
+    _positions = {};
+    notifyListeners();
     try {
       final others = await _service.fetchOthersPosts().timeout(_timeout);
+      if (!current()) return;
       final old = {
         for (final p in posts.cast<PostItem>())
           if (!p.isMine) p.id: p,
@@ -289,9 +336,23 @@ class AppStore extends ChangeNotifier {
       }
       posts.sort((a, b) => (b as PostItem).id.compareTo((a as PostItem).id));
       notifyListeners();
-      await _loadAllComments();
+      _loadAllComments();
+      if (difference && hasDiagnosis) {
+        final ids = posts.cast<PostItem>().where((p) => !p.isMine)
+            .map((p) => p.authorId).whereType<String>().toSet();
+        final points = await _service.fetchPositions(ids).timeout(_timeout);
+        if (current()) _positions = points;
+      }
     } catch (e) {
       debugPrint('みんなの投稿を更新できませんでした: $e');
+      if (current() && difference) {
+        positionError = '投稿か座標を取得できませんでした。もう一度「ちがい」を押してね';
+      }
+    } finally {
+      if (current()) {
+        loadingPositions = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -430,6 +491,7 @@ class AppStore extends ChangeNotifier {
     required String q7,
   }) async {
     diagnosis.position = IdeaPosition(x: x, y: y);
+    _viewerType = IdeaType.fromPosition(x, y);
     diagnosis.selectedColorIndex = q1ColorIndex ?? 0;
     diagnosis.q2Word = q2 ?? '';
     diagnosis.q3Choice = q3 ?? '';
@@ -439,10 +501,11 @@ class AppStore extends ChangeNotifier {
     diagnosis.q7Text = q7;
     notifyListeners();
 
-    await _sync(
+    final saved = await _sync(
       () => _service.saveDiagnosis(
         nickname: diagnosis.nickname,
         diagnosis: {
+          'type': _viewerType!.name,
           'x': x,
           'y': y,
           'summaryComment': summaryComment,
@@ -457,6 +520,7 @@ class AppStore extends ChangeNotifier {
       ),
       '診断結果を保存できませんでした',
     );
+    if (saved) await _syncPosition();
   }
 
   /// 自分の投稿を削除する。成功したら true
@@ -540,6 +604,11 @@ class AppStore extends ChangeNotifier {
     if (ok) await _publish(post);
   }
 
+  String? _readAuthorId(Object? value) {
+    if (value is! String || value.isEmpty || value.contains('/')) return null;
+    return value;
+  }
+
   PostItem _postFromMap(
     String id,
     Map<String, dynamic> map, {
@@ -550,6 +619,7 @@ class AppStore extends ChangeNotifier {
         PostComment.fromMap(Map<String, dynamic>.from(c as Map)),
     ];
     return PostItem(
+      authorId: isMine ? null : _readAuthorId(map['authorId']),
       id: id,
       authorName:
           isMine ? diagnosis.nickname : map['authorName'] as String? ?? '',
