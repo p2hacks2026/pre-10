@@ -1224,7 +1224,7 @@ class _Q7ReasonView extends StatelessWidget {
 }
 
 /// 診断結果画面（blue_i.png と red_exclamation.png の装飾、2軸マップ、ニックネームカード）
-class _DiagnosisResultView extends StatelessWidget {
+class _DiagnosisResultView extends StatefulWidget {
   final DiagnosisOutcome outcome;
   final TextEditingController nicknameController;
   final VoidCallback onNext;
@@ -1236,9 +1236,38 @@ class _DiagnosisResultView extends StatelessWidget {
   });
 
   @override
+  State<_DiagnosisResultView> createState() => _DiagnosisResultViewState();
+}
+
+class _DiagnosisResultViewState extends State<_DiagnosisResultView> {
+  static const int _maxNicknameLength = 8;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.nicknameController.addListener(_handleNicknameChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.nicknameController.removeListener(_handleNicknameChanged);
+    super.dispose();
+  }
+
+  void _handleNicknameChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final alignX = outcome.x.clamp(-1.0, 1.0);
-    final alignY = (-outcome.y).clamp(-1.0, 1.0);
+    final alignX = widget.outcome.x.clamp(-1.0, 1.0);
+    final alignY = (-widget.outcome.y).clamp(-1.0, 1.0);
+
+    final nicknameText = widget.nicknameController.text.trim();
+    final isOverLimit = nicknameText.length > _maxNicknameLength;
+    final canProceed = !isOverLimit;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1376,11 +1405,12 @@ class _DiagnosisResultView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(outcome.typeName,
+                  Text(widget.outcome.typeName,
                       style: Theme.of(context).textTheme.titleMedium),
-                  Text(outcome.usedAi ? 'AI診断' : '回答スコアによる診断'),
+                  Text(widget.outcome.usedAi ? 'AI診断' : '回答スコアによる診断'),
                   const SizedBox(height: 6),
-                  Text(outcome.summaryComment, textAlign: TextAlign.center),
+                  Text(widget.outcome.summaryComment,
+                      textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   Container(
                     width: 260,
@@ -1393,7 +1423,7 @@ class _DiagnosisResultView extends StatelessWidget {
                     child: Column(
                       children: [
                         const Text(
-                          'ニックネームを設定しよう！',
+                          'ニックネームを設定しよう！(8文字以内)',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
@@ -1407,6 +1437,12 @@ class _DiagnosisResultView extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(19),
+                            border: isOverLimit
+                                ? Border.all(
+                                    color: const Color(0xFFD9232E),
+                                    width: 1.5,
+                                  )
+                                : null,
                           ),
                           child: Stack(
                             alignment: Alignment.center,
@@ -1420,7 +1456,7 @@ class _DiagnosisResultView extends StatelessWidget {
                                 ),
                               ),
                               TextField(
-                                controller: nicknameController,
+                                controller: widget.nicknameController,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 12.5,
@@ -1438,6 +1474,18 @@ class _DiagnosisResultView extends StatelessWidget {
                             ],
                           ),
                         ),
+                        if (isOverLimit) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'ニックネームは8文字以内で入力してください（現在${nicknameText.length}文字）',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFD9232E),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1446,10 +1494,13 @@ class _DiagnosisResultView extends StatelessWidget {
                     width: 88,
                     height: 32,
                     child: ElevatedButton(
-                      onPressed: onNext,
+                      onPressed: canProceed ? widget.onNext : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1D4ED8),
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor:
+                            const Color(0xFF1D4ED8).withOpacity(0.45),
+                        disabledForegroundColor: Colors.white70,
                         elevation: 0,
                         padding: EdgeInsets.zero,
                         shape: const StadiumBorder(),
