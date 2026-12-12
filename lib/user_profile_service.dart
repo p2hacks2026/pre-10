@@ -261,8 +261,30 @@ class UserProfileService {
   /// 投稿に「！」をつけた人のID一覧
   Future<Set<String>> fetchReactorIds(String postId) async {
     if (_uid == null) return {};
-    final snapshot = await _reactions(postId).get();
+    // 手元の古いデータではなく、必ずサーバーの最新を読む
+    final snapshot =
+        await _reactions(postId).get(const GetOptions(source: Source.server));
     return {for (final doc in snapshot.docs) doc.id};
+  }
+
+  /// 「！」をつけた人のID一覧を、変わるたびに受け取る
+  Stream<Set<String>> watchReactorIds(String postId) => _reactions(postId)
+      .snapshots()
+      .map((snapshot) => {for (final doc in snapshot.docs) doc.id});
+
+  /// コメント一覧を、変わるたびに受け取る（古い順）
+  Stream<List<Map<String, dynamic>>> watchComments(String postId) {
+    final uid = _uid;
+    return _comments(postId).orderBy('createdAt').snapshots().map(
+          (snapshot) => [
+            for (final doc in snapshot.docs)
+              {
+                ...doc.data(),
+                'id': doc.id,
+                'isMine': doc.data()['authorId'] == uid,
+              },
+          ],
+        );
   }
 
   /// 自分の「！」をつける・外す

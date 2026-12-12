@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -238,6 +239,7 @@ class AppStore extends ChangeNotifier {
   /// ログイン後に呼ぶ。保存済みのデータを読み込み、
   /// 診断が済んでいれば true を返す。失敗した場合は例外を投げる。
   Future<bool> loadUserData() async {
+    _stopWatching();
     _refreshId++;
     _positions = {};
     loadingPositions = false;
@@ -289,7 +291,7 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
     // まだ公開していない自分の投稿も公開する（完了は待たない）
     _publishMyPosts();
-    _loadAllComments();
+    _watchPosts();
     return _viewerType != null;
   }
 
@@ -311,6 +313,8 @@ class AppStore extends ChangeNotifier {
   /// 他の人の投稿を読み直す（自分がつけた「！」とコメントは残す）
   Future<void> refreshOthersPosts({bool difference = false}) async {
     if (!_service.isLoggedIn) return;
+    // 「！」とコメントの数は、投稿の読み込みを待たずに、先に最新にする
+    _refreshCounts();
     final request = ++_refreshId;
     final uid = _service.currentUid;
     bool current() => request == _refreshId && uid == _service.currentUid;
@@ -340,7 +344,8 @@ class AppStore extends ChangeNotifier {
       }
       posts.sort((a, b) => (b as PostItem).id.compareTo((a as PostItem).id));
       notifyListeners();
-      _loadAllComments();
+      _watchPosts();
+      _refreshCounts();
       if (difference && hasDiagnosis) {
         final ids = posts.cast<PostItem>().where((p) => !p.isMine)
             .map((p) => p.authorId).whereType<String>().toSet();
@@ -365,27 +370,32 @@ class AppStore extends ChangeNotifier {
     if (!_service.isLoggedIn) return;
     try {
       final shared = await _service.fetchComments(postId).timeout(_timeout);
-      final idx = posts.indexWhere((p) => (p as PostItem).id == postId);
-      if (idx == -1 || shared.isEmpty) return;
-      final post = posts[idx] as PostItem;
-
-      // 手元のコメントと合わせて、古い順に並べる（同じIDは1件にする）
-      final merged = {
-        for (final c in post.comments.cast<PostComment>()) c.id: c,
-        for (final map in shared) map['id'] as String: PostComment.fromMap(map),
-      }.values.toList()
-        ..sort((a, b) => (a.createdAt ?? 0).compareTo(b.createdAt ?? 0));
-      post.comments
-        ..clear()
-        ..addAll(merged);
-      post.commentCount = post.comments.length;
-      notifyListeners();
+      _applySharedComments(postId, shared);
     } catch (e) {
       debugPrint('コメントを読み込めませんでした: $e');
     }
   }
 
-  Future<void> _loadAllComments() async {
+  void _applySharedComments(String postId, List<Map<String, dynamic>> shared) {
+    final idx = posts.indexWhere((p) => (p as PostItem).id == postId);
+    if (idx == -1 || shared.isEmpty) return;
+    final post = posts[idx] as PostItem;
+
+    // 手元のコメントと合わせて、古い順に並べる（同じIDは1件にする）
+    final merged = {
+      for (final c in post.comments.cast<PostComment>()) c.id: c,
+      for (final map in shared) map['id'] as String: PostComment.fromMap(map),
+    }.values.toList()
+      ..sort((a, b) => (a.createdAt ?? 0).compareTo(b.createdAt ?? 0));
+    post.comments
+      ..clear()
+      ..addAll(merged);
+    post.commentCount = post.comments.length;
+    notifyListeners();
+  }
+
+  /// 画面にある投稿の「！」とコメントの数を、サーバーの最新に合わせる
+  Future<void> _refreshCounts() async {
     await Future.wait([
       for (final post in posts.cast<PostItem>().toList()) ...[
         loadComments(post.id),
@@ -394,32 +404,76 @@ class AppStore extends ChangeNotifier {
     ]);
   }
 
+  // 投稿ごとの「！」とコメントを、変わった瞬間に受け取る（リアルタイム）
+  final Map<String, List<StreamSubscription<dynamic>>> _watchers = {};
+
+  void _stopWatching() {
+    for (final subs in _watchers.values) {
+      for (final sub in subs) {
+        sub.cancel();
+      }
+    }
+    _watchers.clear();
+  }
+
+  /// 画面にある投稿の「！」とコメントの変化を、受け取り続ける。
+  /// 投稿が増えたとき・減ったときに呼ぶと、受け取る対象が入れ替わる
+  void _watchPosts() {
+    if (!_service.isLoggedIn) return;
+    final ids = {for (final p in posts.cast<PostItem>()) p.id};
+
+    for (final id in _watchers.keys.toList()) {
+      if (ids.contains(id)) continue;
+      for (final sub in _watchers.remove(id)!) {
+        sub.cancel();
+      }
+    }
+
+    for (final id in ids) {
+      if (_watchers.containsKey(id)) continue;
+      _watchers[id] = [
+        _service.watchReactorIds(id).listen(
+          (reactors) => _applyReactors(id, reactors),
+          onError: (Object e) => debugPrint('「！」の数を受け取れませんでした: $e'),
+        ),
+        _service.watchComments(id).listen(
+          (shared) => _applySharedComments(id, shared),
+          onError: (Object e) => debugPrint('コメントを受け取れませんでした: $e'),
+        ),
+      ];
+    }
+  }
+
   /// 投稿についた、みんなの「！」の数を読み込む
   Future<void> loadReactions(String postId) async {
     if (!_service.isLoggedIn) return;
     try {
       final ids = await _service.fetchReactorIds(postId).timeout(_timeout);
-      final idx = posts.indexWhere((p) => (p as PostItem).id == postId);
-      if (idx == -1) return;
-      final post = posts[idx] as PostItem;
-
-      var count = ids.length;
-      if (!post.isMine) {
-        final myUid = _service.currentUid;
-        final hasMine = myUid != null && ids.contains(myUid);
-        if (post.isExclaimed && !hasMine) {
-          // 以前につけた「！」を、みんなの数にも反映する
-          count += 1;
-          _shareReaction(post.id, true);
-        } else if (!post.isExclaimed && hasMine) {
-          count -= 1;
-        }
-      }
-      post.reactionCount = count < 0 ? 0 : count;
-      notifyListeners();
+      _applyReactors(postId, ids);
     } catch (e) {
       debugPrint('「！」の数を読み込めませんでした: $e');
     }
+  }
+
+  void _applyReactors(String postId, Set<String> ids) {
+    final idx = posts.indexWhere((p) => (p as PostItem).id == postId);
+    if (idx == -1) return;
+    final post = posts[idx] as PostItem;
+
+    var count = ids.length;
+    if (!post.isMine) {
+      final myUid = _service.currentUid;
+      final hasMine = myUid != null && ids.contains(myUid);
+      if (post.isExclaimed && !hasMine) {
+        // 以前につけた「！」を、みんなの数にも反映する
+        count += 1;
+        _shareReaction(post.id, true);
+      } else if (!post.isExclaimed && hasMine) {
+        count -= 1;
+      }
+    }
+    post.reactionCount = count < 0 ? 0 : count;
+    notifyListeners();
   }
 
   // 自分の「！」を、みんなに見える形で保存する（失敗しても画面には出さない）
@@ -581,6 +635,7 @@ class AppStore extends ChangeNotifier {
           .any((p) => p.id == id && p.imageUrl != null);
       posts.removeWhere((p) => (p as PostItem).id == id);
       notifyListeners();
+      _watchPosts();
       if (hadImage) _deleteImage(id);
     }
     return ok;
@@ -765,6 +820,7 @@ class AppStore extends ChangeNotifier {
     );
     posts.insert(0, post);
     notifyListeners();
+    _watchPosts();
     await _uploadImage(post);
     // アップロード中に削除された場合は、保存しない
     if (!posts.contains(post)) {
