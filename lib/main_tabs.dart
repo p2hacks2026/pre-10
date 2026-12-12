@@ -50,7 +50,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                         onTap: () {
                           setState(() => _tabIndex = idx);
                           // タブを押すたびに、みんなの投稿を読み直す
-                          widget.store.refreshOthersPosts();
+                          widget.store.refreshOthersPosts(difference: idx == 2);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -249,16 +249,51 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
   }
 
   Widget _buildPostsTab({required bool showDifferenceBanner}) {
+    // 「ちがい」は、診断を済ませた人だけが使える
+    if (showDifferenceBanner && !widget.store.hasDiagnosis) {
+      return const Center(
+        child: Text('診断すると、あなたと見方が違う人の投稿が見られるよ'),
+      );
+    }
+
+    if (showDifferenceBanner) {
+      if (widget.store.loadingPositions) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final error = widget.store.positionError;
+      if (error != null) {
+        return Center(child: Text(error));
+      }
+    }
+
+    // 「みんなの回答」を除外
     final firstAnswerIds = widget.store.firstAnswers
         .map((a) => a.id)
         .toSet();
 
-    final filteredPosts = widget.store.posts.where((item) {
+    // ちがいタブでは、発想マップで自分から遠い人の投稿を、遠い順に表示
+    final sourcePosts = showDifferenceBanner
+        ? widget.store.distantPosts
+        : widget.store.posts;
+
+    final filteredPosts = sourcePosts.where((item) {
       if (item is! PostItem) return true;
       return !firstAnswerIds.contains(item.id);
     }).toList();
 
+    if (showDifferenceBanner &&
+        filteredPosts.isEmpty &&
+        widget.store.missingPositions) {
+      return const Center(
+        child: Text(
+          '今のところ該当する投稿はないよ。\n座標が未登録の人は対象外だよ。',
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
     return _SwipeCardStack(
+      key: ValueKey(showDifferenceBanner),
       store: widget.store,
       posts: filteredPosts,
       showDifferenceBanner: showDifferenceBanner,
@@ -272,6 +307,7 @@ class _SwipeCardStack extends StatefulWidget {
   final bool showDifferenceBanner;
 
   const _SwipeCardStack({
+    super.key,
     required this.store,
     required this.posts,
     required this.showDifferenceBanner,
@@ -335,6 +371,11 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
   @override
   Widget build(BuildContext context) {
     if (widget.posts.isEmpty) {
+      if (widget.showDifferenceBanner) {
+        return const Center(
+          child: Text('最近の投稿には、マップであなたから遠い人の投稿がないよ'),
+        );
+      }
       return const Center(child: Text('まだ投稿がありません'));
     }
 
@@ -500,15 +541,24 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: hasSymbol ? Colors.transparent : post.cardColor,
+                      color: hasSymbol || image != null
+                          ? Colors.transparent
+                          : post.cardColor,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: image != null
-                        ? Image(
-                            image: image,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.contain,
+                        // 写真と同じ縦横比の枠にして、まわりの余白は白のままにする
+                        ? Center(
+                            child: AspectRatio(
+                              aspectRatio: post.imageAspect,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Image(
+                                  image: image,
+                                  fit: BoxFit.fill,
+                                ),
+                              ),
+                            ),
                           )
                         : hasSymbol
                         ? Column(
@@ -653,7 +703,7 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${post.exclamationCount}',
+                '${post.totalExclamations}',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 19,

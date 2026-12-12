@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'post_detail_sheet.dart';
 import 'models.dart';
 import 'common_widgets.dart';
 import 'my_page_details.dart';
@@ -328,7 +329,16 @@ class MyEncyclopediaScreen extends StatelessWidget {
               itemCount: collected.length,
               itemBuilder: (context, idx) {
                 final item = collected[idx] as PostItem;
-                return Container(
+                // タップすると、投稿を拡大表示（コメントもここから見られる）
+                return InkWell(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          PostDetailSheet(store: store, postId: item.id),
+                    ),
+                  ),
+                  child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: const BoxDecoration(
                     border: Border(
@@ -375,6 +385,7 @@ class MyEncyclopediaScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 );
               },
