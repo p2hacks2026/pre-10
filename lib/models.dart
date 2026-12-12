@@ -124,7 +124,11 @@ class PostItem {
   // 写真に「！」を置いて投稿したか（置かなかった投稿は、ちょうど中央0.5・0.5で保存されている）
   bool get hasFocusMark =>
       focusX >= 0 && focusY >= 0 && !(focusX == 0.5 && focusY == 0.5);
-  int exclamationCount;
+  int exclamationCount; // 投稿者自身がつけた分（自分の投稿は、自分の「！」の数）
+  int reactionCount = 0; // 他の人がつけた「！」の数（みんなで共有）
+
+  /// 画面に出す「！」の合計
+  int get totalExclamations => exclamationCount + reactionCount;
   int commentCount;
   bool isExclaimed;
   bool isCollected;
@@ -328,7 +332,7 @@ class AppStore extends ChangeNotifier {
         if (before != null) {
           post.isExclaimed = before.isExclaimed;
           post.isCollected = before.isCollected;
-          if (before.isExclaimed) post.exclamationCount += 1;
+          post.reactionCount = before.reactionCount;
           post.comments.addAll(before.comments);
           post.commentCount = post.comments.length;
         }
@@ -383,8 +387,48 @@ class AppStore extends ChangeNotifier {
 
   Future<void> _loadAllComments() async {
     await Future.wait([
-      for (final post in posts.cast<PostItem>().toList()) loadComments(post.id),
+      for (final post in posts.cast<PostItem>().toList()) ...[
+        loadComments(post.id),
+        loadReactions(post.id),
+      ],
     ]);
+  }
+
+  /// 投稿についた、みんなの「！」の数を読み込む
+  Future<void> loadReactions(String postId) async {
+    if (!_service.isLoggedIn) return;
+    try {
+      final ids = await _service.fetchReactorIds(postId).timeout(_timeout);
+      final idx = posts.indexWhere((p) => (p as PostItem).id == postId);
+      if (idx == -1) return;
+      final post = posts[idx] as PostItem;
+
+      var count = ids.length;
+      if (!post.isMine) {
+        final myUid = _service.currentUid;
+        final hasMine = myUid != null && ids.contains(myUid);
+        if (post.isExclaimed && !hasMine) {
+          // 以前につけた「！」を、みんなの数にも反映する
+          count += 1;
+          _shareReaction(post.id, true);
+        } else if (!post.isExclaimed && hasMine) {
+          count -= 1;
+        }
+      }
+      post.reactionCount = count < 0 ? 0 : count;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('「！」の数を読み込めませんでした: $e');
+    }
+  }
+
+  // 自分の「！」を、みんなに見える形で保存する（失敗しても画面には出さない）
+  Future<void> _shareReaction(String postId, bool on) async {
+    try {
+      await _service.setSharedReaction(postId, on).timeout(_timeout);
+    } catch (e) {
+      debugPrint('「！」を共有できませんでした: $e');
+    }
   }
 
   // 他の人に見せる内容（自分の反応やコメントは含めない）
@@ -443,7 +487,6 @@ class AppStore extends ChangeNotifier {
         if (exclaimed != null && exclaimed != post.isExclaimed) {
           post.isExclaimed = exclaimed;
           post.isCollected = exclaimed;
-          post.exclamationCount += exclaimed ? 1 : -1;
         }
 
         for (final raw in (reaction['comments'] as List? ?? [])) {
@@ -671,8 +714,19 @@ class AppStore extends ChangeNotifier {
     if (idx != -1) {
       final post = posts[idx] as PostItem;
       post.isExclaimed = !post.isExclaimed;
-      post.exclamationCount += post.isExclaimed ? 1 : -1;
       post.isCollected = post.isExclaimed;
+      if (post.isMine) {
+        post.exclamationCount += post.isExclaimed ? 1 : -1;
+      } else {
+        // 他の人の投稿への「！」は、みんなの数として共有する
+        post.reactionCount += post.isExclaimed ? 1 : -1;
+        if (post.reactionCount < 0) post.reactionCount = 0;
+        final on = post.isExclaimed;
+        _sync(
+          () => _service.setSharedReaction(post.id, on),
+          '「！」をみんなに共有できませんでした',
+        );
+      }
       notifyListeners();
       _saveChange(post);
     }

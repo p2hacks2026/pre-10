@@ -170,7 +170,7 @@ class MyPostDetailScreen extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '${post.exclamationCount}',
+                '${post.totalExclamations}',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 24),

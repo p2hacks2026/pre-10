@@ -254,6 +254,29 @@ class UserProfileService {
     ];
   }
 
+  // 投稿ごとの「！」置き場（つけた人のIDが、そのままドキュメントのID）
+  CollectionReference<Map<String, dynamic>> _reactions(String postId) =>
+      _sharedPosts.doc(postId).collection('reactions');
+
+  /// 投稿に「！」をつけた人のID一覧
+  Future<Set<String>> fetchReactorIds(String postId) async {
+    if (_uid == null) return {};
+    final snapshot = await _reactions(postId).get();
+    return {for (final doc in snapshot.docs) doc.id};
+  }
+
+  /// 自分の「！」をつける・外す
+  Future<void> setSharedReaction(String postId, bool on) async {
+    final uid = _uid;
+    if (uid == null) return;
+    final ref = _reactions(postId).doc(uid);
+    if (on) {
+      await ref.set({'createdAt': DateTime.now().millisecondsSinceEpoch});
+    } else {
+      await ref.delete();
+    }
+  }
+
   // 投稿写真の保存場所
   Reference _postImageRef(String uid, String postId) =>
       _storage.ref().child('users/$uid/posts/$postId.jpg');

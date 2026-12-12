@@ -694,7 +694,7 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${post.exclamationCount}',
+                '${post.totalExclamations}',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 19,
