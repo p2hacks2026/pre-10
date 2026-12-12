@@ -235,12 +235,21 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
   }
 
   Widget _buildPostsTab({required bool showDifferenceBanner}) {
-    return _SwipeCardStack(
-      store: widget.store,
-      posts: widget.store.posts,
-      showDifferenceBanner: showDifferenceBanner,
-    );
-  }
+  final firstAnswerIds = widget.store.firstAnswers
+      .map((a) => a.id)
+      .toSet();
+
+  final filteredPosts = widget.store.posts.where((item) {
+    if (item is! PostItem) return true;
+    return !firstAnswerIds.contains(item.id);
+  }).toList();
+
+  return _SwipeCardStack(
+    store: widget.store,
+    posts: filteredPosts,
+    showDifferenceBanner: showDifferenceBanner,
+  );
+}
 }
 
 class _SwipeCardStack extends StatefulWidget {
@@ -399,48 +408,6 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
                     post: currentPost,
                     likeOpacity: likeOpacity,
                     nopeOpacity: nopeOpacity,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _ActionCircleButton(
-                icon: Icons.close_rounded,
-                color: AppColors.textMuted,
-                bgColor: const Color(0xFFF3F4F6),
-                size: 52,
-                onTap: () => _completeSwipe(liked: false),
-              ),
-              GestureDetector(
-                onTap: () => _completeSwipe(liked: true),
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.accentRed,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x28E02B2B),
-                        blurRadius: 10,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    '!',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 26,
-                    ),
                   ),
                 ),
               ),
@@ -653,26 +620,60 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
             ),
           ),
           const SizedBox(height: 8),
+          const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(
-                Icons.priority_high,
-                color: AppColors.accentRed,
-                size: 18,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '${post.exclamationCount}',
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => widget.store.togglePostExclamation(post.id),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: post.isExclaimed
+                            ? AppColors.accentRed
+                            : Colors.white,
+                        border: Border.all(
+                          color: AppColors.accentRed,
+                          width: 1.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '!',
+                        style: TextStyle(
+                          color: post.isExclaimed
+                              ? Colors.white
+                              : AppColors.accentRed,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          height: 1.0,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '${post.exclamationCount}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: post.isExclaimed
+                            ? AppColors.accentRed
+                            : AppColors.textDark,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 16),
               const Icon(Icons.chat_bubble_outline, size: 17),
               const SizedBox(width: 6),
               Text(
                 '${post.commentCount}',
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
             ],
           ),

@@ -80,40 +80,6 @@ class MyPostDetailScreen extends StatelessWidget {
     );
   }
 
-  // 「削除しますか？」と確認してから削除する
-  Future<void> _confirmDelete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: const Text('削除しますか？'),
-        content: const Text('削除した投稿は元に戻せません。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('キャンセル'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              '削除する',
-              style: TextStyle(color: AppColors.accentRed),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    final deleted = await store.deletePost(post.id);
-    // 削除中に「×」で閉じていた場合は、何もしない
-    if (deleted &&
-        context.mounted &&
-        (ModalRoute.of(context)?.isCurrent ?? false)) {
-      Navigator.pop(context);
-    }
-  }
-
   Widget _buildPostCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -145,15 +111,6 @@ class MyPostDetailScreen extends StatelessWidget {
                     color: AppColors.textDark,
                   ),
                 ),
-              ),
-              // 削除ボタン
-              IconButton(
-                tooltip: '削除',
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: AppColors.accentRed,
-                ),
-                onPressed: () => _confirmDelete(context),
               ),
             ],
           ),
@@ -272,4 +229,35 @@ class MyPostDetailScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 「削除しますか？」と確認してから投稿を削除する（マイページの一覧から使う）
+Future<void> confirmDeletePost(
+  BuildContext context,
+  AppStore store,
+  PostItem post,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: Colors.white,
+      title: const Text('削除しますか？'),
+      content: const Text('削除した投稿は元に戻せません。'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('キャンセル'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text(
+            '削除する',
+            style: TextStyle(color: AppColors.accentRed),
+          ),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  await store.deletePost(post.id);
 }
