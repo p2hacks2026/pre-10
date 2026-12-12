@@ -31,9 +31,10 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
               child: Image.asset(
-                'assets/images/applogo.png',
+                'assets/images/title.png',
                 height: 28,
                 fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
             Padding(
