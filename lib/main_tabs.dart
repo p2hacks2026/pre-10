@@ -205,23 +205,35 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
                 GestureDetector(
                   onTap: () => widget.store.togglePostExclamation(item.id),
                   child: Container(
-                    width: 28,
-                    height: 28,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: item.isExclaimed
                           ? AppColors.accentRed
                           : Colors.white,
-                      border: Border.all(color: AppColors.accentRed, width: 1.5),
+                      border: Border.all(
+                        color: item.isExclaimed
+                            ? AppColors.accentRed
+                            : AppColors.borderGray,
+                        width: 1.5,
+                      ),
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      '!',
-                      style: TextStyle(
-                        color: item.isExclaimed
-                            ? Colors.white
-                            : AppColors.accentRed,
-                        fontWeight: FontWeight.w900,
+                    padding: const EdgeInsets.all(2),
+                    child: Image.asset(
+                      item.isExclaimed
+                          ? 'assets/images/white_exclamation.png'
+                          : 'assets/images/red_exclamation.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Text(
+                        '!',
+                        style: TextStyle(
+                          color: item.isExclaimed
+                              ? Colors.white
+                              : AppColors.accentRed,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ),
@@ -654,7 +666,7 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           Text(
             post.discoveryText,
             style: const TextStyle(
@@ -662,61 +674,39 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           Row(
             children: [
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => widget.store.togglePostExclamation(post.id),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: post.isExclaimed
-                            ? AppColors.accentRed
-                            : Colors.white,
-                        border: Border.all(
-                          color: AppColors.accentRed,
-                          width: 1.5,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '!',
-                        style: TextStyle(
-                          color: post.isExclaimed
-                              ? Colors.white
-                              : AppColors.accentRed,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                          height: 1.0,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      '${post.exclamationCount}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: post.isExclaimed
-                            ? AppColors.accentRed
-                            : AppColors.textDark,
-                      ),
-                    ),
-                  ],
+              Image.asset(
+                'assets/images/red_exclamation.png',
+                width: 34,
+                height: 38,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Text(
+                  '!',
+                  style: TextStyle(
+                    color: AppColors.accentRed,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 22,
+                    height: 1.0,
+                  ),
                 ),
               ),
-              const SizedBox(width: 16),
-              const Icon(Icons.chat_bubble_outline, size: 17),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
+              Text(
+                '${post.exclamationCount}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 19,
+                  color: AppColors.textDark,
+                ),
+              ),
+              const SizedBox(width: 24),
+              const Icon(Icons.chat_bubble_outline, size: 30),
+              const SizedBox(width: 8),
               Text(
                 '${post.commentCount}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
               ),
             ],
           ),
