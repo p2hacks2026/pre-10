@@ -137,10 +137,16 @@ class _MyPageScreenState extends State<MyPageScreen> {
             backgroundColor: Colors.white,
             elevation: 0,
             scrolledUnderElevation: 0, // スクロール時にグレーになるのを防ぐ
+            // メニューを開いたときの三本線と同じ位置にそろえる
+            // （上から56px下、右から8px内側。メニュー側の位置と合わせている）
+            toolbarHeight: 104,
             actions: [
-              IconButton(
-                icon: const Icon(Icons.menu, color: AppColors.textDark),
-                onPressed: () => _openMenuSheet(context),
+              Padding(
+                padding: const EdgeInsets.only(top: 56, right: 8),
+                child: IconButton(
+                  icon: const Icon(Icons.menu, color: AppColors.textDark),
+                  onPressed: () => _openMenuSheet(context),
+                ),
               ),
             ],
           ),
