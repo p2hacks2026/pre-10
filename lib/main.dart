@@ -39,7 +39,7 @@ class IExclamationApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       scaffoldMessengerKey: messengerKey,
-      title: 'i! 発想・診断アプリ',
+      title: 'i-view',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: Colors.white,

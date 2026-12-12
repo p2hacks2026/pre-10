@@ -312,13 +312,32 @@ class MyEncyclopediaScreen extends StatelessWidget {
           icon: const Icon(Icons.chevron_left, color: AppColors.textDark),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'MY図鑑',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
+       title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/red_exclamation.png',
+              height: 18,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const Text(
+                '!',
+                style: TextStyle(
+                  color: AppColors.accentRed,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            const Text(
+              '図鑑',
+              style: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
       ),
