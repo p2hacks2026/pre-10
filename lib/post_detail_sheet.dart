@@ -77,7 +77,8 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    if (postSymbolOf(post) == null) ...[
+                    if (postSymbolOf(post) == null &&
+                        (postImageOf(post) == null || post.hasFocusMark)) ...[
                     const Row(
                       children: [
                         Icon(

@@ -59,7 +59,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
         return Stack(
           children: [
             Positioned(
-              top: 48, // メニュー上端の位置
+              top: 12, // メニュー上端の位置（三本線の位置に合わせる）
               bottom: -40, // 枠の下側は画面の外に出す
               right: -40, // 枠の右側は画面の外に出す
               width: 300,
@@ -160,11 +160,11 @@ class _MyPageScreenState extends State<MyPageScreen> {
             elevation: 0,
             scrolledUnderElevation: 0, // スクロール時にグレーになるのを防ぐ
             // メニューを開いたときの三本線と同じ位置にそろえる
-            // （上から56px下、右から8px内側。メニュー側の位置と合わせている）
-            toolbarHeight: 104,
+            // （上から12px下、右から8px内側。メニュー側の位置と合わせている）
+            toolbarHeight: 72,
             actions: [
               Padding(
-                padding: const EdgeInsets.only(top: 56, right: 8),
+                padding: const EdgeInsets.only(top: 20, right: 8),
                 child: IconButton(
                   icon: const Icon(Icons.menu, color: AppColors.textDark),
                   onPressed: () => _openMenuSheet(context),

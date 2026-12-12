@@ -120,6 +120,10 @@ class PostItem {
   final double focusX;
   final double focusY;
   final String focusNote;
+
+  // 写真に「！」を置いて投稿したか（置かなかった投稿は、ちょうど中央0.5・0.5で保存されている）
+  bool get hasFocusMark =>
+      focusX >= 0 && focusY >= 0 && !(focusX == 0.5 && focusY == 0.5);
   int exclamationCount;
   int commentCount;
   bool isExclaimed;

@@ -46,7 +46,12 @@ class IExclamationApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
         useMaterial3: true,
       ),
-      builder: (context, child) {
+            builder: (context, child) {
+        // スマホなど幅の狭い画面では、枠をつけずに画面いっぱいに表示する
+        if (MediaQuery.of(context).size.width < 600) {
+          return child ?? const SizedBox.shrink();
+        }
+        // PCなど広い画面では、これまで通りスマホ風の枠で表示する
         return Container(
           color: const Color(0xFFF1F4F9),
           alignment: Alignment.center,
