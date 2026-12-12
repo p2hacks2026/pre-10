@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 import 'common_widgets.dart';
 import 'my_page_details.dart';
+import 'post_photo.dart';
 import 'user_profile_service.dart';
 
 import 'dart:typed_data';
@@ -54,56 +55,78 @@ class _MyPageScreenState extends State<MyPageScreen> {
           await _loadProfile();
         }
 
-        return Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 48), // メニュー上端の位置
-            child: SizedBox(
-              width: 230, // メニューの幅
-              height: double.infinity,
+        // 右からスライドして開くメニュー（青い枠・ロゴ・赤い×）
+        return Stack(
+          children: [
+            Positioned(
+              top: 12, // メニュー上端の位置（三本線の位置に合わせる）
+              bottom: -40, // 枠の下側は画面の外に出す
+              right: -40, // 枠の右側は画面の外に出す
+              width: 300,
               child: Material(
                 color: Colors.white,
-                elevation: 8,
-                shadowColor: const Color(0x40000000),
-                borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(32),
-                ),
                 clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.menu,
-                            color: AppColors.textDark,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  side: const BorderSide(
+                    color: AppColors.primaryBlue,
+                    width: 3,
+                  ),
+                ),
+                child: Padding(
+                  // 右と下の40pxは、画面の外に出している分
+                  padding: const EdgeInsets.fromLTRB(20, 14, 56, 40),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          // ロゴ（背景が透明な画像）
+                          Image.asset(
+                            'assets/images/product_logo.png',
+                            height: 30,
                           ),
-                          onPressed: () => Navigator.pop(ctx),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: '閉じる',
+                            icon: const Icon(
+                              Icons.close,
+                              color: Colors.red,
+                              size: 28,
+                            ),
+                            onPressed: () => Navigator.pop(ctx),
+                          ),
+                        ],
+                      ),
+                      const Text(
+                        'メニュー',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textDark,
                         ),
                       ),
-                    ),
-                    _MenuItem(
-                      label: '発見マップ',
-                      onTap: () =>
-                          open(DiscoveryMapScreen(store: widget.store)),
-                    ),
-                    _MenuItem(
-                      label: 'MY図鑑',
-                      onTap: () =>
-                          open(MyEncyclopediaScreen(store: widget.store)),
-                    ),
-                    _MenuItem(
-                      label: 'プロフィールの変更',
-                      onTap: () =>
-                          open(EditNicknameScreen(store: widget.store)),
-                    ),
-                  ],
+                      const SizedBox(height: 18),
+                      _MenuItem(
+                        label: '発見マップ',
+                        onTap: () =>
+                            open(DiscoveryMapScreen(store: widget.store)),
+                      ),
+                      _MenuItem(
+                        label: 'MY図鑑',
+                        onTap: () =>
+                            open(MyEncyclopediaScreen(store: widget.store)),
+                      ),
+                      _MenuItem(
+                        label: 'プロフィールの編集',
+                        onTap: () =>
+                            open(EditNicknameScreen(store: widget.store)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         );
       },
       transitionBuilder: (ctx, animation, secondaryAnimation, child) {
@@ -124,6 +147,10 @@ class _MyPageScreenState extends State<MyPageScreen> {
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
+        final myPosts = widget.store.posts
+            .cast<PostItem>()
+            .where((p) => p.isMine)
+            .toList();
         final nickname = widget.store.diagnosis.nickname;
 
         return Scaffold(
@@ -132,10 +159,16 @@ class _MyPageScreenState extends State<MyPageScreen> {
             backgroundColor: Colors.white,
             elevation: 0,
             scrolledUnderElevation: 0, // スクロール時にグレーになるのを防ぐ
+            // メニューを開いたときの三本線と同じ位置にそろえる
+            // （上から12px下、右から8px内側。メニュー側の位置と合わせている）
+            toolbarHeight: 72,
             actions: [
-              IconButton(
-                icon: const Icon(Icons.menu, color: AppColors.textDark),
-                onPressed: () => _openMenuSheet(context),
+              Padding(
+                padding: const EdgeInsets.only(top: 20, right: 8),
+                child: IconButton(
+                  icon: const Icon(Icons.menu, color: AppColors.textDark),
+                  onPressed: () => _openMenuSheet(context),
+                ),
               ),
             ],
           ),
@@ -176,19 +209,22 @@ class _MyPageScreenState extends State<MyPageScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 sliver: SliverList.builder(
-                  itemCount: widget.store.posts.length,
+                  itemCount: myPosts.length,
                   itemBuilder: (context, index) {
-                    final post = widget.store.posts[index] as PostItem;
+                    final post = myPosts[index];
                     return InkWell(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => MyPostDetailScreen(
-                            store: widget.store,
-                            post: post,
+                      onTap: () {
+                        widget.store.loadComments(post.id);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MyPostDetailScreen(
+                              store: widget.store,
+                              post: post,
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: const BoxDecoration(
@@ -198,11 +234,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                         ),
                         child: Row(
                           children: [
-                            Container(
-                              width: 64,
-                              height: 52,
-                              color: AppColors.placeholderGray,
-                            ),
+                            PostThumbnail(post: post, width: 64, height: 52),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -226,12 +258,17 @@ class _MyPageScreenState extends State<MyPageScreen> {
                                 ],
                               ),
                             ),
-                            const Text(
-                              'i',
-                              style: TextStyle(
-                                color: AppColors.primaryBlue,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 22,
+                            // ゴミ箱ボタン（この中のタップは、投稿を開かない）
+                            IconButton(
+                              tooltip: '削除',
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: AppColors.textDark,
+                              ),
+                              onPressed: () => confirmDeletePost(
+                                context,
+                                widget.store,
+                                post,
                               ),
                             ),
                           ],
@@ -299,11 +336,7 @@ class MyEncyclopediaScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        width: 68,
-                        height: 54,
-                        color: AppColors.placeholderGray,
-                      ),
+                      PostThumbnail(post: item, width: 68, height: 54),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -426,6 +459,7 @@ class _EditNicknameScreenState extends State<EditNicknameScreen> {
         nickname: nickname,
         avatarUrl: avatarUrl,
       );
+      widget.store.updateAvatar(avatarUrl);
 
       if (!mounted) return;
       Navigator.pop(context);
@@ -557,18 +591,35 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(left: 10, right: 6),
-        padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.textDark)),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Material(
+        color: AppColors.softBlueBg,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 30,
+                  color: AppColors.textDark,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -619,9 +670,23 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
             height: titleHeight,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             alignment: Alignment.centerLeft,
-            child: const Text(
-              '・あなたの投稿',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            child: Row(
+              children: [
+                // 青い「i」のロゴ（画像の余白を切り取って表示）
+                SizedBox(
+                  width: 14,
+                  height: 22,
+                  child: Image.asset(
+                    'assets/images/blue_i.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Text(
+                  'あなたの投稿',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+              ],
             ),
           ),
         ],

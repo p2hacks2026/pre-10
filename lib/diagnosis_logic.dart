@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'idea_type.dart';
 
 /// 診断の回答データ
 class DiagnosisAnswers {
@@ -23,7 +24,7 @@ class DiagnosisAnswers {
 
 /// AIから返してもらう補正・言語化データ
 class AiDiagnosisAdjustment {
-  /// Q1〜Q5のベース座標に対する補正値（例: -0.3 〜 +0.3）
+  /// Q1〜Q4のベース座標に対する補正値（例: -0.3 〜 +0.3）
   final double deltaX;
   final double deltaY;
   final String? summaryComment;
@@ -45,6 +46,8 @@ class DiagnosisOutcome {
   final String summaryComment;
   final bool usedAi;
 
+  String get typeName => IdeaType.fromPosition(x, y).label;
+
   const DiagnosisOutcome({
     required this.x,
     required this.y,
@@ -55,85 +58,53 @@ class DiagnosisOutcome {
   });
 }
 
-/// Q1〜Q5のルール計算と、Q5〜Q7のAI補正をまとめるエンジン
+/// Q1〜Q4のルール計算と、Q5〜Q7のAI補正をまとめるエンジン
 class DiagnosisLogic {
   /// AIが1回で動かせる座標補正の最大幅（極端な飛びすぎを防止）
-  static const double maxAiDelta = 0.30;
+  static const double maxAiDelta = 0.50;
 
-  /// Q1〜Q5からベース座標（-1.0 〜 +1.0）を計算する
+  /// Q1〜Q4からベース座標（-1.0 〜 +1.0）を計算する
   static ({double x, double y}) calculateBaseCoordinates(
     DiagnosisAnswers answers,
   ) {
-    double rawX = 0.0;
-    double rawY = 0.0;
-
-    // Q2: 真っ先に浮かぶ感情
-    switch (answers.q2Emotion) {
-      case 'びっくり':
-        rawX += 0.35;
-        rawY += 0.25;
-        break;
-      case 'うれしい':
-        rawX += 0.35;
-        rawY += 0.45;
-        break;
-      case '危険':
-      case '焦り':
-        rawY -= 0.45;
-        break;
-      case 'ショック':
-      case '怒り':
-        rawY -= 0.25;
-        rawX += 0.20;
-        break;
-    }
-
-    // Q3: 語尾につける頻度
-    rawX += _frequencyWeight(answers.q3Frequency) * 0.35;
-
-    // Q4: 作品に衝撃を受けたとき一番気になること
-    switch (answers.q4Focus) {
-      case '発想の仕組み・理由':
-        rawX -= 0.45;
-        rawY -= 0.25;
-        break;
-      case 'どんな背景・気持ちか':
-        rawY += 0.45;
-        break;
-      case '自分に活かせそうか':
-        rawX -= 0.25;
-        rawY += 0.25;
-        break;
-      case 'そこから広がる世界':
-        rawX += 0.55;
-        rawY += 0.25;
-        break;
-    }
-
-    // Q5: 「夜中に『!』の下の点が抜け出した。どこへ行った？」（自由記述）
-    final q5Text = (answers.q5Frequency ?? '').trim();
-    if (q5Text.isNotEmpty) {
-      rawY += 0.10;
-      if (q5Text.runes.length >= 12) {
-        rawX += 0.12;
-      }
-    }
-
-    // Q1: 色（10色想定：行・列で微調整）
-    if (answers.q1ColorIndex != null) {
-      final colOffset = ((answers.q1ColorIndex! % 5) - 2) * 0.06;
-      final rowOffset = (answers.q1ColorIndex! < 5) ? 0.05 : -0.05;
-      rawX += colOffset;
-      rawY += rowOffset;
-    }
-
+    // V2: 各設問の選択肢を同じ頻度で選んだ場合に平均が原点になる配点。
+    final emotion = switch (answers.q2Emotion?.trim()) {
+      'びっくり' || '驚き' => (0.25, 0.25),
+      'うれしい' => (0.25, 0.45),
+      '危険' || '焦り' => (-0.30, -0.25),
+      'ショック' || '怒り' => (0.05, -0.10),
+      _ => (0.0, 0.0),
+    };
+    final focus = switch (answers.q4Focus?.trim()) {
+      '発想の仕組み・理由' => (-0.50, -0.50),
+      'どんな背景・気持ちか' => (0.10, 0.40),
+      '自分に活かせそうか' => (-0.15, 0.05),
+      'そこから広がる世界' => (0.55, 0.05),
+      _ => (0.0, 0.0),
+    };
+    final color = answers.q1ColorIndex ?? -1;
+    final valid = color >= 0 && color < 10;
+    final cx = valid ? ((color % 5) - 2) * 0.06 : 0.0;
+    final cy = valid ? (color < 5 ? 0.05 : -0.05) : 0.0;
+    final freq = _frequencyWeight(answers.q3Frequency?.trim());
+    // Q5〜7はAIによる内容の評価だけを使う。
     return (
-      x: _clampCoord(rawX),
-      y: _clampCoord(rawY),
+      x: _clampCoord(emotion.$1 + focus.$1 + 0.40 * freq + cx),
+      y: _clampCoord(emotion.$2 + focus.$2 + cy),
     );
   }
 
-  /// Q1〜Q5のベース座標 + Q5/Q6/Q7のAI補正を統合して最終結果を返す
+  // 元のAI出力範囲 ±0.30 を維持し、寄与だけを最大 ±0.50 にする。
+  static double _weightedDelta(double delta) =>
+      delta.clamp(-0.30, 0.30).toDouble() * (maxAiDelta / 0.30);
+
+  // 単調な曲線。0と±1を固定し、中心付近の傾きを1.45倍にする。
+  static double _spread(double value) {
+    final v = _clampCoord(value);
+    return 1.45 * v / (1.0 + 0.45 * v.abs());
+  }
+
+  /// Q1〜Q4のベース座標 + Q5/Q6/Q7のAI補正を統合して最終結果を返す
   static Future<DiagnosisOutcome> resolve({
     required DiagnosisAnswers answers,
     Future<AiDiagnosisAdjustment?> Function(
@@ -151,12 +122,13 @@ class DiagnosisLogic {
     if (aiAnalyzer != null && hasFreeText) {
       try {
         final ai = await aiAnalyzer(answers, base.x, base.y);
-        if (ai != null) {
-          final clampedDx = ai.deltaX.clamp(-maxAiDelta, maxAiDelta);
-          final clampedDy = ai.deltaY.clamp(-maxAiDelta, maxAiDelta);
+        if (ai != null && ai.deltaX.isFinite && ai.deltaY.isFinite) {
+          debugPrint('Diagnosis V2 usedAi=true');
+          final clampedDx = _weightedDelta(ai.deltaX);
+          final clampedDy = _weightedDelta(ai.deltaY);
 
-          final finalX = _clampCoord(base.x + clampedDx);
-          final finalY = _clampCoord(base.y + clampedDy);
+          final finalX = _spread(base.x + clampedDx);
+          final finalY = _spread(base.y + clampedDy);
 
           return DiagnosisOutcome(
             x: finalX,
@@ -176,9 +148,10 @@ class DiagnosisLogic {
       }
     }
 
+    debugPrint('Diagnosis V2 usedAi=false');
     return DiagnosisOutcome(
-      x: base.x,
-      y: base.y,
+      x: _spread(base.x),
+      y: _spread(base.y),
       baseX: base.x,
       baseY: base.y,
       summaryComment: _defaultComment(answers),

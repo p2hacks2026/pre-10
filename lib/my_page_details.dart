@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'models.dart';
+import 'post_photo.dart';
 
 /// マイページから開く、自分の投稿の詳細画面
 /// 最初に投稿カードが表示され、下にスクロールするとコメントが読める
@@ -43,7 +44,7 @@ class MyPostDetailScreen extends StatelessWidget {
                   // 画面の高さの88%をカードにして、下にコメントが少し見えるようにする
                   SizedBox(
                     height: constraints.maxHeight * 0.88,
-                    child: _buildPostCard(),
+                    child: _buildPostCard(context),
                   ),
                   const SizedBox(height: 20),
                   Text(
@@ -79,7 +80,7 @@ class MyPostDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPostCard() {
+  Widget _buildPostCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -99,10 +100,7 @@ class MyPostDetailScreen extends StatelessWidget {
           // アイコン＋ユーザー名
           Row(
             children: [
-              const CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.placeholderGray,
-              ),
+              AuthorAvatar(url: post.authorAvatarUrl, radius: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -117,9 +115,13 @@ class MyPostDetailScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          // 写真エリア（写真の保存に対応するまでは、お題を表示）
+          // 写真エリア（写真がない投稿は、お題を表示）
           Expanded(
-            child: Container(
+            child: postSymbolOf(post) != null
+                ? SymbolView(post: post)
+                : postImageOf(post) != null
+                ? StampedPhoto(post: post)
+                : Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               alignment: Alignment.center,
@@ -144,6 +146,13 @@ class MyPostDetailScreen extends StatelessWidget {
             post.discoveryText,
             style: const TextStyle(fontSize: 14, color: AppColors.textDark),
           ),
+          if (post.focusNote != 'ここに目をつけて発想したよ！') ...[
+            const SizedBox(height: 4),
+            Text(
+              '理由：${post.focusNote}',
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ],
           const SizedBox(height: 12),
           // 「！」の数とコメント数
           Row(
@@ -191,9 +200,9 @@ class MyPostDetailScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
+              AuthorAvatar(
+                url: comment.isMine ? store.avatarUrl : comment.authorAvatarUrl,
                 radius: 12,
-                backgroundColor: AppColors.placeholderGray,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -220,4 +229,35 @@ class MyPostDetailScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 「削除しますか？」と確認してから投稿を削除する（マイページの一覧から使う）
+Future<void> confirmDeletePost(
+  BuildContext context,
+  AppStore store,
+  PostItem post,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: Colors.white,
+      title: const Text('削除しますか？'),
+      content: const Text('削除した投稿は元に戻せません。'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('キャンセル'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text(
+            '削除する',
+            style: TextStyle(color: AppColors.accentRed),
+          ),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  await store.deletePost(post.id);
 }

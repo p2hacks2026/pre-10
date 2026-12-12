@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'models.dart';
+import 'post_photo.dart';
 
 class PostDetailSheet extends StatefulWidget {
   final AppStore store;
@@ -24,6 +25,12 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
     super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    widget.store.loadComments(widget.postId); // 開くたびに最新を読み込む
+  }
+
   void _sendComment() {
     widget.store.addComment(widget.postId, _commentController.text);
     _commentController.clear();
@@ -34,6 +41,8 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
     return AnimatedBuilder(
       animation: widget.store,
       builder: (context, _) {
+        final myPosts =
+            widget.store.posts.cast<PostItem>().where((p) => p.isMine).toList();
         PostItem post = widget.store.posts.first as PostItem;
         for (final item in widget.store.posts) {
           final p = item as PostItem;
@@ -68,6 +77,8 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    if (postSymbolOf(post) == null &&
+                        (postImageOf(post) == null || post.hasFocusMark)) ...[
                     const Row(
                       children: [
                         Icon(
@@ -87,7 +98,13 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    LayoutBuilder(
+                    ],
+                    if (postSymbolOf(post) != null)
+                      SizedBox(height: 230, child: SymbolView(post: post))
+                    else if (postImageOf(post) != null)
+                      SizedBox(height: 230, child: StampedPhoto(post: post))
+                    else
+                      LayoutBuilder(
                       builder: (context, constraints) {
                         const double boxHeight = 230;
                         const double markerSize = 40;
@@ -153,7 +170,9 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '「${post.discoveryText}」— ${post.focusNote}',
+                        postSymbolOf(post) != null
+                            ? '「${post.discoveryText}」'
+                            : '「${post.discoveryText}」— ${post.focusNote}',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -185,9 +204,11 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                           children: [
                             Row(
                               children: [
-                                const CircleAvatar(
+                                AuthorAvatar(
+                                  url: c.isMine
+                                      ? widget.store.avatarUrl
+                                      : c.authorAvatarUrl,
                                   radius: 12,
-                                  backgroundColor: AppColors.placeholderGray,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(

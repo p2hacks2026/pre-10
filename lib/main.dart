@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'diagnosis_ai.dart' show prepareLocalDiagnosisDebug;
 import 'package:flutter/material.dart';
 import 'models.dart';
 import 'intro_flow.dart';
@@ -19,6 +21,15 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   runApp(const IExclamationApp());
+  unawaited(prepareLocalDiagnosisDebug());
+}
+
+// どの画面からでもエラーメッセージを出せるようにするキー
+final GlobalKey<ScaffoldMessengerState> messengerKey =
+    GlobalKey<ScaffoldMessengerState>();
+
+void showMessage(String message) {
+  messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
 }
 
 class IExclamationApp extends StatelessWidget {
@@ -27,6 +38,7 @@ class IExclamationApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      scaffoldMessengerKey: messengerKey,
       title: 'i! 発想・診断アプリ',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -34,26 +46,35 @@ class IExclamationApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
         useMaterial3: true,
       ),
-      builder: (context, child) {
+            builder: (context, child) {
+        // スマホなど幅の狭い画面では、枠をつけずに画面いっぱいに表示する
+        if (MediaQuery.of(context).size.width < 600) {
+          return child ?? const SizedBox.shrink();
+        }
+        // PCなど広い画面では、これまで通りスマホ風の枠で表示する
         return Container(
           color: const Color(0xFFF1F4F9),
           alignment: Alignment.center,
-          child: Container(
-            width: 390,
-            height: 844,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x22000000),
-                  blurRadius: 24,
-                  offset: Offset(0, 8),
-                ),
-              ],
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              width: 390,
+              height: 844,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x22000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: child,
             ),
-            child: child,
           ),
         );
       },
@@ -62,7 +83,7 @@ class IExclamationApp extends StatelessWidget {
   }
 }
 
-enum AppStage { splash, onboarding, login, diagnosis, main }
+enum AppStage { splash, onboarding, login, loading, diagnosis, main }
 
 class AppRootFlow extends StatefulWidget {
   const AppRootFlow({super.key});
@@ -77,6 +98,30 @@ class _AppRootFlowState extends State<AppRootFlow> {
   int _bottomTabIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _store.onSyncError = showMessage;
+  }
+
+  // ログイン後に保存済みデータを読み込む
+  Future<void> _loadAfterLogin() async {
+    setState(() => _stage = AppStage.loading);
+    try {
+      final diagnosed = await _store.loadUserData();
+      if (!mounted) return;
+      // 診断済みのアカウントは、そのままホームへ
+      setState(
+        () => _stage = diagnosed ? AppStage.main : AppStage.diagnosis,
+      );
+    } catch (e) {
+      debugPrint('Load error: $e');
+      if (!mounted) return;
+      setState(() => _stage = AppStage.login);
+      showMessage('データを読み込めませんでした。もう一度ログインしてください');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     switch (_stage) {
       case AppStage.splash:
@@ -88,8 +133,10 @@ class _AppRootFlowState extends State<AppRootFlow> {
           onComplete: () => setState(() => _stage = AppStage.login),
         );
       case AppStage.login:
-        return LoginScreen(
-          onLogin: () => setState(() => _stage = AppStage.diagnosis),
+        return LoginScreen(onLogin: _loadAfterLogin);
+      case AppStage.loading:
+        return const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
         );
       case AppStage.diagnosis:
         return DiagnosisScreen(
