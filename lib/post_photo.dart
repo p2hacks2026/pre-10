@@ -24,7 +24,10 @@ class SymbolView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    // 幅いっぱいに広げて、記号を中央に置く（広げないと左に寄る）
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(
@@ -55,6 +58,7 @@ class SymbolView extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
@@ -139,13 +143,15 @@ class StampedPhoto extends StatelessWidget {
                         const Center(child: Text('写真を表示できません')),
                   ),
                 ),
-                Positioned(
-                  left: constraints.maxWidth * post.focusX -
-                      ExclamationMarker.size / 2,
-                  top: constraints.maxHeight * post.focusY -
-                      ExclamationMarker.size / 2,
-                  child: const ExclamationMarker(),
-                ),
+                // 「！」を置かずに投稿した写真には、「！」を出さない
+                if (post.hasFocusMark)
+                  Positioned(
+                    left: constraints.maxWidth * post.focusX -
+                        ExclamationMarker.size / 2,
+                    top: constraints.maxHeight * post.focusY -
+                        ExclamationMarker.size / 2,
+                    child: const ExclamationMarker(),
+                  ),
               ],
             );
           },
