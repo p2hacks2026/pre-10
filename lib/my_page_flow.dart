@@ -230,12 +230,17 @@ class _MyPageScreenState extends State<MyPageScreen> {
                                 ],
                               ),
                             ),
-                            const Text(
-                              'i',
-                              style: TextStyle(
-                                color: AppColors.primaryBlue,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 22,
+                            // ゴミ箱ボタン（この中のタップは、投稿を開かない）
+                            IconButton(
+                              tooltip: '削除',
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: AppColors.textDark,
+                              ),
+                              onPressed: () => confirmDeletePost(
+                                context,
+                                widget.store,
+                                post,
                               ),
                             ),
                           ],
@@ -620,9 +625,23 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
             height: titleHeight,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             alignment: Alignment.centerLeft,
-            child: const Text(
-              '・あなたの投稿',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            child: Row(
+              children: [
+                // 青い「i」のロゴ（画像の余白を切り取って表示）
+                SizedBox(
+                  width: 14,
+                  height: 22,
+                  child: Image.asset(
+                    'assets/images/blue_i.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Text(
+                  'あなたの投稿',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+              ],
             ),
           ),
         ],
