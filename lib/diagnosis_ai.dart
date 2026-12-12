@@ -12,9 +12,9 @@ bool get _isLocalWeb =>
     kIsWeb &&
     const {'localhost', '127.0.0.1', '[::1]', '::1'}.contains(Uri.base.host);
 
-Future<(FirebaseApp, FirebaseAppCheck)>? _pendingSetup;
+Future<(FirebaseApp, FirebaseAppCheck?)>? _pendingSetup;
 
-Future<(FirebaseApp, FirebaseAppCheck)> _setup() =>
+Future<(FirebaseApp, FirebaseAppCheck?)> _setup() =>
     _pendingSetup ??= _initialize();
 
 Future<void> prepareLocalDiagnosisDebug() async {
@@ -27,7 +27,7 @@ Future<void> prepareLocalDiagnosisDebug() async {
   }
 }
 
-Future<(FirebaseApp, FirebaseAppCheck)> _initialize() async {
+Future<(FirebaseApp, FirebaseAppCheck?)> _initialize() async {
   try {
     final aiApp = await Firebase.initializeApp(
       name: 'diagnosis-ai',
@@ -39,6 +39,9 @@ Future<(FirebaseApp, FirebaseAppCheck)> _initialize() async {
       ),
     );
     final appCheck = FirebaseAppCheck.instanceFor(app: aiApp);
+    // App Check を有効にできたときだけ、AIの呼び出しに使う
+    // （有効にしていないものを渡すと、トークンの取得で失敗するため）
+    var appCheckActive = false;
     if (kIsWeb) {
       const siteKey = String.fromEnvironment('RECAPTCHA_V3_SITE_KEY');
       final local = _isLocalWeb;
@@ -46,9 +49,10 @@ Future<(FirebaseApp, FirebaseAppCheck)> _initialize() async {
         await appCheck.activate(
           webProvider: ReCaptchaV3Provider(local ? 'localhost-debug' : siteKey),
         );
+        appCheckActive = true;
       }
     }
-    return (aiApp, appCheck);
+    return (aiApp, appCheckActive ? appCheck : null);
   } catch (_) {
     _pendingSetup = null;
     rethrow;

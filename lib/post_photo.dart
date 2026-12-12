@@ -63,6 +63,33 @@ class SymbolView extends StatelessWidget {
   }
 }
 
+/// 写真も記号もない投稿（診断の最後の回答など）の表示。赤い「！」の画像だけを出す
+class ExclamationOnly extends StatelessWidget {
+  final double size;
+
+  const ExclamationOnly({super.key, this.size = 140});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Image.asset(
+        'assets/images/red_exclamation.png',
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Text(
+          '!',
+          style: TextStyle(
+            color: AppColors.accentRed,
+            fontSize: size,
+            fontWeight: FontWeight.w900,
+            height: 1.0,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 投稿者のアイコン（画像がなければグレーの丸）
 class AuthorAvatar extends StatelessWidget {
   final String? url;
@@ -178,11 +205,25 @@ class PostThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = postImageOf(post);
     final symbol = postSymbolOf(post);
+    // 写真も記号もない投稿は、白い背景に赤い「！」を出す
+    final exclamationOnly = symbol == null && image == null;
     return Container(
       width: width,
       height: height,
-      color: symbol != null ? AppColors.softBlueBg : AppColors.placeholderGray,
-      child: symbol != null
+      decoration: BoxDecoration(
+        color: symbol != null
+            ? AppColors.softBlueBg
+            : exclamationOnly
+            ? Colors.white
+            : AppColors.placeholderGray,
+        border: exclamationOnly ? Border.all(color: AppColors.borderGray) : null,
+      ),
+      child: exclamationOnly
+          ? const Padding(
+              padding: EdgeInsets.all(6),
+              child: ExclamationOnly(size: 40),
+            )
+          : symbol != null
           ? Padding(
               padding: const EdgeInsets.all(6),
               child: FittedBox(
@@ -195,10 +236,8 @@ class PostThumbnail extends StatelessWidget {
                 ),
               ),
             )
-          : image == null
-          ? null
           : Image(
-              image: image,
+              image: image!,
               width: width,
               height: height,
               fit: BoxFit.cover,

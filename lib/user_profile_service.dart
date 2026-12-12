@@ -254,6 +254,51 @@ class UserProfileService {
     ];
   }
 
+  // 投稿ごとの「！」置き場（つけた人のIDが、そのままドキュメントのID）
+  CollectionReference<Map<String, dynamic>> _reactions(String postId) =>
+      _sharedPosts.doc(postId).collection('reactions');
+
+  /// 投稿に「！」をつけた人のID一覧
+  Future<Set<String>> fetchReactorIds(String postId) async {
+    if (_uid == null) return {};
+    // 手元の古いデータではなく、必ずサーバーの最新を読む
+    final snapshot =
+        await _reactions(postId).get(const GetOptions(source: Source.server));
+    return {for (final doc in snapshot.docs) doc.id};
+  }
+
+  /// 「！」をつけた人のID一覧を、変わるたびに受け取る
+  Stream<Set<String>> watchReactorIds(String postId) => _reactions(postId)
+      .snapshots()
+      .map((snapshot) => {for (final doc in snapshot.docs) doc.id});
+
+  /// コメント一覧を、変わるたびに受け取る（古い順）
+  Stream<List<Map<String, dynamic>>> watchComments(String postId) {
+    final uid = _uid;
+    return _comments(postId).orderBy('createdAt').snapshots().map(
+          (snapshot) => [
+            for (final doc in snapshot.docs)
+              {
+                ...doc.data(),
+                'id': doc.id,
+                'isMine': doc.data()['authorId'] == uid,
+              },
+          ],
+        );
+  }
+
+  /// 自分の「！」をつける・外す
+  Future<void> setSharedReaction(String postId, bool on) async {
+    final uid = _uid;
+    if (uid == null) return;
+    final ref = _reactions(postId).doc(uid);
+    if (on) {
+      await ref.set({'createdAt': DateTime.now().millisecondsSinceEpoch});
+    } else {
+      await ref.delete();
+    }
+  }
+
   // 投稿写真の保存場所
   Reference _postImageRef(String uid, String postId) =>
       _storage.ref().child('users/$uid/posts/$postId.jpg');
