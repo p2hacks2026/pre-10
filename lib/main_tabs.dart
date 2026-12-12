@@ -541,15 +541,24 @@ class _SwipeCardStackState extends State<_SwipeCardStack> {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: hasSymbol ? Colors.transparent : post.cardColor,
+                      color: hasSymbol || image != null
+                          ? Colors.transparent
+                          : post.cardColor,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: image != null
-                        ? Image(
-                            image: image,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.contain,
+                        // 写真と同じ縦横比の枠にして、まわりの余白は白のままにする
+                        ? Center(
+                            child: AspectRatio(
+                              aspectRatio: post.imageAspect,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Image(
+                                  image: image,
+                                  fit: BoxFit.fill,
+                                ),
+                              ),
+                            ),
                           )
                         : hasSymbol
                         ? Column(

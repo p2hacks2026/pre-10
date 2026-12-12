@@ -123,21 +123,13 @@ class MyPostDetailScreen extends StatelessWidget {
                 ? StampedPhoto(post: post)
                 : Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: post.cardColor,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.borderGray),
               ),
-              child: Text(
-                post.promptTitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textMuted,
-                ),
-              ),
+              // 写真も記号もない投稿は、赤い「！」の画像だけを大きく出す
+              child: const ExclamationOnly(size: 170),
             ),
           ),
           const SizedBox(height: 14),

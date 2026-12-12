@@ -104,64 +104,17 @@ class _PostDetailSheetState extends State<PostDetailSheet> {
                     else if (postImageOf(post) != null)
                       SizedBox(height: 230, child: StampedPhoto(post: post))
                     else
-                      LayoutBuilder(
-                      builder: (context, constraints) {
-                        const double boxHeight = 230;
-                        const double markerSize = 40;
-                        final double markerLeft =
-                            (constraints.maxWidth * post.focusX.clamp(0.1, 0.9)) -
-                                (markerSize / 2);
-                        final double markerTop =
-                            (boxHeight * post.focusY.clamp(0.1, 0.9)) -
-                                (markerSize / 2);
-
-                        return Container(
-                          height: boxHeight,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: post.cardColor,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.borderGray),
-                          ),
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: Text(
-                                  post.promptTitle,
-                                  style: const TextStyle(
-                                    color: AppColors.textMuted,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: markerLeft,
-                                top: markerTop,
-                                child: Image.asset(
-                                  'assets/images/red_exclamation.png',
-                                  width: markerSize,
-                                  height: markerSize,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) =>
-                                      const CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: AppColors.accentRed,
-                                    child: Text(
-                                      '!',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                      Container(
+                        height: 230,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.borderGray),
+                        ),
+                        // 写真も記号もない投稿は、赤い「！」の画像だけを大きく出す
+                        child: const ExclamationOnly(size: 150),
+                      ),
                     const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.all(12),
