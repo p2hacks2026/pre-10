@@ -114,6 +114,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                       ),
                       _MenuItem(
                         label: '!図鑑',
+                        useRedExclamationPrefix: true,
                         onTap: () =>
                             open(MyEncyclopediaScreen(store: widget.store)),
                       ),
@@ -311,13 +312,32 @@ class MyEncyclopediaScreen extends StatelessWidget {
           icon: const Icon(Icons.chevron_left, color: AppColors.textDark),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'MY図鑑',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
+       title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/red_exclamation.png',
+              height: 18,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const Text(
+                '!',
+                style: TextStyle(
+                  color: AppColors.accentRed,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            const Text(
+              '図鑑',
+              style: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
       ),
@@ -372,7 +392,6 @@ class MyEncyclopediaScreen extends StatelessWidget {
                       ),
                       Image.asset(
                         'assets/images/red_exclamation.png',
-                        width: 28,
                         height: 34,
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const Text(
@@ -598,12 +617,48 @@ class DiscoveryMapScreen extends StatelessWidget {
 
 class _MenuItem extends StatelessWidget {
   final String label;
+  final bool useRedExclamationPrefix;
   final VoidCallback onTap;
 
-  const _MenuItem({required this.label, required this.onTap});
+  const _MenuItem({
+    required this.label,
+    this.useRedExclamationPrefix = false,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final textStyle = const TextStyle(
+      fontSize: 14,
+      color: AppColors.textDark,
+    );
+
+    final Widget titleWidget;
+    if (useRedExclamationPrefix && label.startsWith('!')) {
+      final restText = label.substring(1);
+      titleWidget = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            'assets/images/red_exclamation.png',
+            height: 18,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Text(
+              '!',
+              style: textStyle.copyWith(
+                color: AppColors.accentRed,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const SizedBox(width: 2),
+          Text(restText, style: textStyle),
+        ],
+      );
+    } else {
+      titleWidget = Text(label, style: textStyle);
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 22),
       child: Material(
@@ -616,15 +671,7 @@ class _MenuItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textDark,
-                    ),
-                  ),
-                ),
+                Expanded(child: titleWidget),
                 const Icon(
                   Icons.chevron_right,
                   size: 30,

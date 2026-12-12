@@ -18,7 +18,7 @@ class HomeFeedScreen extends StatefulWidget {
 
 class _HomeFeedScreenState extends State<HomeFeedScreen> {
   int _tabIndex = 0;
-  final List _tabs = const ['みんなの「！」', '投稿', 'ちがい'];
+  final List _tabs = const ['みんなの「！」', '投稿／みんなの', '投稿／別タイプ'];
 
   @override
   Widget build(BuildContext context) {
